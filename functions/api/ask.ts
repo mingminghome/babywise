@@ -19,8 +19,7 @@ import {
   type LlmEnv,
   type LlmImage,
 } from '../_lib/llm';
-
-type SafetyTier = 'green' | 'amber' | 'red' | 'unknown';
+import { extractSafetyResult } from '../../src/core/ai/extract';
 
 type AskImageBody = {
   mimeType?: string;
@@ -264,7 +263,7 @@ RULES
 7. When multiple ingredients/activities are present, fill "items" with up to 12 entries; each needs name + western + tcm tiers; short optional note.
 
 OUTPUT
-Return ONLY one JSON object (no markdown, no extra text):
+Return ONLY one JSON object. Never HTML, XML, Markdown, or code fences. Never wrap the JSON in <html>, <pre>, or any tags. All string values must be plain text (no HTML tags, no markdown).
 {"tier":"green"|"amber"|"red"|"unknown","title":"string","summary":"string","western":{"tier":"green"|"amber"|"red"|"unknown","summary":"string"},"tcm":{"tier":"green"|"amber"|"red"|"unknown","summary":"string"},"items":[{"name":"string","tier":"green"|"amber"|"red"|"unknown","western":{"tier":"green"|"amber"|"red"|"unknown","summary":"string"},"tcm":{"tier":"green"|"amber"|"red"|"unknown","summary":"string"},"note":"string"}],"caveats":["string"]}
 Omit "items" only when there is truly a single item. Include "items" for multi-ingredient labels.
 
@@ -309,157 +308,7 @@ function parseImage(
   };
 }
 
-type SafetyPerspectiveOut = {
-  tier: SafetyTier;
-  summary?: string;
-};
 
-type SafetyItemOut = {
-  name: string;
-  tier: SafetyTier;
-  western?: SafetyPerspectiveOut;
-  tcm?: SafetyPerspectiveOut;
-  note?: string;
-};
-
-type SafetyOut = {
-  tier: SafetyTier;
-  title: string;
-  summary: string;
-  caveats?: string[];
-  locale: string;
-  western?: SafetyPerspectiveOut;
-  tcm?: SafetyPerspectiveOut;
-  items?: SafetyItemOut[];
-};
-
-function extractSafety(text: string, locale: string): SafetyOut | null {
-  if (!text?.trim()) return null;
-  const TIERS: SafetyTier[] = ['green', 'amber', 'red', 'unknown'];
-  const severity = (t: SafetyTier) =>
-    t === 'red' ? 0 : t === 'amber' ? 1 : t === 'unknown' ? 2 : 3;
-  const asTier = (raw: unknown): SafetyTier => {
-    const s = String(raw ?? '')
-      .toLowerCase()
-      .trim();
-    if (TIERS.includes(s as SafetyTier)) return s as SafetyTier;
-    if (/綠|green|safe|lower concern/.test(s)) return 'green';
-    if (/黃|amber|orange|caution|謹慎/.test(s)) return 'amber';
-    if (/紅|red|avoid|避免|就醫/.test(s)) return 'red';
-    return 'unknown';
-  };
-  const asPerspective = (raw: unknown): SafetyPerspectiveOut | undefined => {
-    if (raw == null) return undefined;
-    if (typeof raw === 'string') return { tier: asTier(raw) };
-    if (typeof raw !== 'object') return undefined;
-    const o = raw as Record<string, unknown>;
-    const summary = String(o.summary ?? o.note ?? '').trim();
-    return {
-      tier: asTier(o.tier ?? o.level ?? o.risk),
-      summary: summary ? summary.slice(0, 400) : undefined,
-    };
-  };
-  const asItem = (raw: unknown): SafetyItemOut | null => {
-    if (raw == null || typeof raw !== 'object') return null;
-    const o = raw as Record<string, unknown>;
-    const name = String(o.name ?? o.title ?? o.item ?? o.ingredient ?? '')
-      .trim()
-      .slice(0, 80);
-    if (!name) return null;
-    const western = asPerspective(o.western ?? o.westernMedicine);
-    const tcm = asPerspective(o.tcm ?? o.chineseMedicine ?? o.cm);
-    const tier = asTier(
-      o.tier ?? o.level ?? o.risk ?? western?.tier ?? tcm?.tier
-    );
-    const note = String(o.note ?? o.summary ?? '').trim().slice(0, 280);
-    return {
-      name,
-      tier,
-      western: western ?? { tier },
-      tcm: tcm ?? { tier: 'unknown' },
-      note: note || undefined,
-    };
-  };
-
-  try {
-    const cleaned = text.replace(/```json\s*|```/g, '').trim();
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start >= 0 && end > start) {
-      const obj = JSON.parse(cleaned.slice(start, end + 1)) as Record<
-        string,
-        unknown
-      >;
-      const summary = String(obj.summary ?? obj.description ?? '').trim();
-      const title = String(obj.title ?? obj.name ?? 'Result').trim();
-      const western = asPerspective(
-        obj.western ?? obj.westernMedicine ?? obj.modern
-      );
-      const tcm = asPerspective(
-        obj.tcm ?? obj.chineseMedicine ?? obj.chinese_medical ?? obj.cm
-      );
-      const rawItems = obj.items ?? obj.ingredients ?? obj.components;
-      const items = Array.isArray(rawItems)
-        ? rawItems
-            .map(asItem)
-            .filter((x): x is SafetyItemOut => Boolean(x))
-            .slice(0, 12)
-            .sort((a, b) => severity(a.tier) - severity(b.tier))
-        : undefined;
-      if (summary || title || western || tcm || items?.length) {
-        let tier = asTier(
-          obj.tier ?? obj.level ?? obj.risk ?? western?.tier ?? tcm?.tier
-        );
-        if (items?.length) {
-          tier = items.reduce(
-            (acc, it) => (severity(it.tier) < severity(acc) ? it.tier : acc),
-            tier
-          );
-        }
-        return {
-          tier,
-          title: title.slice(0, 120) || 'Result',
-          summary: (
-            summary ||
-            western?.summary ||
-            tcm?.summary ||
-            title ||
-            items?.[0]?.name ||
-            ''
-          ).slice(0, 800),
-          caveats: Array.isArray(obj.caveats)
-            ? obj.caveats.map(String).slice(0, 3).map((c) => c.slice(0, 200))
-            : undefined,
-          locale,
-          western: western ?? { tier },
-          tcm: tcm ?? { tier: 'unknown' },
-          items: items?.length ? items : undefined,
-        };
-      }
-    }
-  } catch {
-    /* fall through */
-  }
-
-  const lines = text
-    .split(/\n+/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  let tier: SafetyTier = 'unknown';
-  if (/【綠】|🟢|\bgreen\b|風險[：:]\s*綠/i.test(text)) tier = 'green';
-  else if (/【黃】|🟠|🟡|\bamber\b|caution|風險[：:]\s*黃/i.test(text))
-    tier = 'amber';
-  else if (/【紅】|🔴|\bred\b|avoid|風險[：:]\s*紅/i.test(text)) tier = 'red';
-
-  return {
-    tier,
-    title: (lines[0] ?? 'Result').slice(0, 80),
-    summary: lines.slice(0, 4).join(' ').slice(0, 600) || (lines[0] ?? ''),
-    locale,
-    western: { tier },
-    tcm: { tier: 'unknown' },
-  };
-}
 
 type AskErrorCode =
   | 'forbidden_origin'
@@ -607,7 +456,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     });
 
     const textOut = await callProvider(provider, prompt, env, image);
-    const result = extractSafety(textOut, locale);
+    const result = extractSafetyResult(textOut, locale);
     if (!result) {
       return fail('parse_error', 502);
     }

@@ -1,4 +1,4 @@
-import { extractSafetyResult } from './extract';
+import { extractSafetyResult, sanitizeSafetyResult } from './extract';
 import type { AskRequest, AskResponse, RateLimitMeta } from './types';
 import { AI_PROVIDERS, type AiProviderId } from '../types';
 
@@ -148,7 +148,7 @@ export async function askSafety(req: AskRequest): Promise<AskResponse> {
     if ('result' in data && data.result) {
       return {
         ok: true,
-        result: data.result,
+        result: sanitizeSafetyResult(data.result),
         provider: data.provider ?? req.provider,
       };
     }

@@ -21,6 +21,7 @@ import {
   type AskContextFlags,
   type AskContextKey,
 } from '../core/ai/askContext';
+import { sanitizeSafetyResult } from '../core/ai/extract';
 import { engineRunAsk } from '../core/ai/engine';
 import type { RateLimitMeta } from '../core/ai/types';
 import { prepareAskImage, type PreparedImage } from '../core/util/image';
@@ -145,16 +146,17 @@ function AskResultPanel({
   t: AppState['t'];
 }) {
   const [copied, setCopied] = useState(false);
-  const multi = (result.items?.length ?? 0) > 1;
-  const items = result.items ?? [];
+  const safe = sanitizeSafetyResult(result);
+  const multi = (safe.items?.length ?? 0) > 1;
+  const items = safe.items ?? [];
 
   const handleCopy = async () => {
     const lines = [
-      result.title,
-      result.summary && result.summary !== result.title ? result.summary : '',
-      result.western?.summary ? `[Western / 西醫]: ${result.western.summary}` : '',
-      result.tcm?.summary ? `[TCM / 中醫]: ${result.tcm.summary}` : '',
-      result.caveats?.length ? `Note: ${result.caveats.join('; ')}` : '',
+      safe.title,
+      safe.summary && safe.summary !== safe.title ? safe.summary : '',
+      safe.western?.summary ? `[Western / 西醫]: ${safe.western.summary}` : '',
+      safe.tcm?.summary ? `[TCM / 中醫]: ${safe.tcm.summary}` : '',
+      safe.caveats?.length ? `Note: ${safe.caveats.join('; ')}` : '',
     ].filter(Boolean);
 
     try {
@@ -170,7 +172,7 @@ function AskResultPanel({
     <div className="ask-result" role="status">
       <div className="ask-result-head">
         <div className="ask-result-title-wrap">
-          <h2 className="ask-result-title">{result.title}</h2>
+          <h2 className="ask-result-title">{safe.title}</h2>
           {provider ? (
             <span className="ask-result-meta muted">
               {t('ask.answeredBy', {
@@ -190,8 +192,8 @@ function AskResultPanel({
         </button>
       </div>
 
-      {result.summary && result.summary !== result.title ? (
-        <p className="ask-result-summary">{result.summary}</p>
+      {safe.summary && safe.summary !== safe.title ? (
+        <p className="ask-result-summary">{safe.summary}</p>
       ) : null}
 
       <div className="ask-result-overall">
@@ -200,7 +202,7 @@ function AskResultPanel({
             {t('ask.overallLabel')}
           </p>
         ) : null}
-        <PerspectiveCards result={result} t={t} />
+        <PerspectiveCards result={safe} t={t} />
       </div>
 
       {items.length > 0 ? (
@@ -224,11 +226,11 @@ function AskResultPanel({
         </div>
       ) : null}
 
-      {result.caveats?.length ? (
+      {safe.caveats?.length ? (
         <div className="ask-result-caveats">
           <h3 className="ask-result-caveats-title">{t('ask.caveatsTitle')}</h3>
           <ul>
-            {result.caveats.map((c) => (
+            {safe.caveats.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
@@ -894,7 +896,8 @@ export function AskScreen({ state }: { state: AppState }) {
               const providerName = item.provider
                 ? t(`settings.providers.${item.provider as AiProviderId}`)
                 : t('ask.viaGemini');
-              const multi = (item.result.items?.length ?? 0) > 1;
+              const historyResult = sanitizeSafetyResult(item.result);
+              const multi = (historyResult.items?.length ?? 0) > 1;
               return (
                 <li key={item.id} className="ask-history-item">
                   <button
@@ -907,7 +910,7 @@ export function AskScreen({ state }: { state: AppState }) {
                       {item.query}
                       {multi
                         ? ` · ${t('ask.itemsCount', {
-                            n: item.result.items!.length,
+                            n: historyResult.items!.length,
                           })}`
                         : ''}
                     </span>
@@ -916,7 +919,7 @@ export function AskScreen({ state }: { state: AppState }) {
                       {' · '}
                       {formatAskWhen(item.at, settings.locale)}
                     </span>
-                    <PerspectiveCards result={item.result} t={t} compact />
+                    <PerspectiveCards result={historyResult} t={t} compact />
                   </button>
                   <button
                     type="button"

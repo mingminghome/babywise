@@ -28,6 +28,132 @@ function asTier(raw: unknown): SafetyTier {
   return 'unknown';
 }
 
+/**
+ * Models sometimes wrap JSON in HTML/Markdown. Shown as raw tags it also
+ * stretches the Ask card (long unwrapped strings in a flex row).
+ */
+export function plainAskText(raw: unknown, max = 800): string {
+  if (raw == null) return '';
+  let s = String(raw);
+  if (!s) return '';
+
+  s = s.replace(/```[\w-]*\s*/g, '').replace(/```/g, '');
+  s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+  s = s
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'");
+  s = s.replace(/<\s*br\s*\/?>/gi, ' ');
+  s = s.replace(/<\s*\/\s*(p|div|h[1-6]|li|tr|blockquote|section|article)\s*>/gi, ' ');
+  s = s.replace(/<\/?[a-zA-Z][^>]*>/g, ' ');
+  s = s.replace(/^\s{0,3}#{1,6}\s+/gm, '');
+  s = s.replace(/(\*\*|__)(.*?)\1/g, '$2');
+  s = s.replace(/`([^`]+)`/g, '$1');
+  s = s.replace(/^\s*[-*+]\s+/gm, '');
+  s = s.replace(/\s+/g, ' ').trim();
+  if (max > 0) s = s.slice(0, max);
+  return s;
+}
+
+function looksLikeMarkupDump(s: string): boolean {
+  const t = s.trimStart().slice(0, 280).toLowerCase();
+  if (
+    t.startsWith('<!doctype') ||
+    t.startsWith('<html') ||
+    t.startsWith('<head') ||
+    t.startsWith('<body') ||
+    t.startsWith('```html') ||
+    t.startsWith('<?xml')
+  ) {
+    return true;
+  }
+  const sample = s.slice(0, 1000);
+  const tags = sample.match(/<\/?[a-zA-Z][^>]*>/g);
+  return Boolean(tags && tags.length >= 3);
+}
+
+function looksLikeRawPayload(s: string): boolean {
+  const t = s.trimStart();
+  if (!t) return true;
+  if (looksLikeMarkupDump(t)) return true;
+  if (t.startsWith('{') || t.startsWith('[') || t.startsWith('<') || t.startsWith('```'))
+    return true;
+  return /^<\/?[a-z][\s\S]{0,40}>/i.test(t);
+}
+
+function parseJsonObject(text: string): Record<string, unknown> | null {
+  const cleaned = text
+    .replace(/```(?:json|html|javascript|js|xml)?\s*/gi, '')
+    .replace(/```/g, '');
+
+  const trimmed = cleaned.trim();
+  if (trimmed.startsWith('{')) {
+    try {
+      const obj = JSON.parse(trimmed) as unknown;
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+        return obj as Record<string, unknown>;
+      }
+    } catch {
+      /* scan below */
+    }
+  }
+
+  const n = cleaned.length;
+  for (let i = 0; i < n; i++) {
+    if (cleaned[i] !== '{') continue;
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    for (let j = i; j < n; j++) {
+      const c = cleaned[j];
+      if (inStr) {
+        if (esc) {
+          esc = false;
+          continue;
+        }
+        if (c === '\\') {
+          esc = true;
+          continue;
+        }
+        if (c === '"') inStr = false;
+        continue;
+      }
+      if (c === '"') {
+        inStr = true;
+        continue;
+      }
+      if (c === '{') depth++;
+      else if (c === '}') {
+        depth--;
+        if (depth === 0) {
+          try {
+            const obj = JSON.parse(cleaned.slice(i, j + 1)) as unknown;
+            if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+              const rec = obj as Record<string, unknown>;
+              if (
+                'tier' in rec ||
+                'title' in rec ||
+                'summary' in rec ||
+                'western' in rec ||
+                'items' in rec
+              ) {
+                return rec;
+              }
+            }
+          } catch {
+            /* keep scanning */
+          }
+          break;
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function asPerspective(raw: unknown): SafetyPerspective | undefined {
   if (raw == null) return undefined;
   if (typeof raw === 'string') {
@@ -35,26 +161,27 @@ function asPerspective(raw: unknown): SafetyPerspective | undefined {
   }
   if (typeof raw !== 'object') return undefined;
   const obj = raw as Record<string, unknown>;
-  const summary = String(obj.summary ?? obj.note ?? obj.text ?? '').trim();
+  const summary = plainAskText(obj.summary ?? obj.note ?? obj.text ?? '', 400);
   return {
     tier: asTier(obj.tier ?? obj.level ?? obj.risk ?? raw),
-    summary: summary ? summary.slice(0, 400) : undefined,
+    summary: summary || undefined,
   };
 }
 
 function asItem(raw: unknown): SafetyItem | null {
   if (raw == null || typeof raw !== 'object') return null;
   const o = raw as Record<string, unknown>;
-  const name = String(o.name ?? o.title ?? o.item ?? o.ingredient ?? '')
-    .trim()
-    .slice(0, 80);
+  const name = plainAskText(
+    o.name ?? o.title ?? o.item ?? o.ingredient ?? '',
+    80
+  );
   if (!name) return null;
   const western = asPerspective(o.western ?? o.westernMedicine);
   const tcm = asPerspective(o.tcm ?? o.chineseMedicine ?? o.cm);
   const tier = asTier(
     o.tier ?? o.level ?? o.risk ?? western?.tier ?? tcm?.tier
   );
-  const note = String(o.note ?? o.summary ?? '').trim().slice(0, 280);
+  const note = plainAskText(o.note ?? o.summary ?? '', 280);
   return {
     name,
     tier,
@@ -70,13 +197,49 @@ function parseItems(raw: unknown): SafetyItem[] | undefined {
     .map(asItem)
     .filter((x): x is SafetyItem => Boolean(x))
     .slice(0, 12)
-    .sort((a, b) => tierSeverity(a.tier) - tierSeverity(b.tier));
+    .toSorted((a, b) => tierSeverity(a.tier) - tierSeverity(b.tier));
   return items.length ? items : undefined;
 }
 
+/** Clean a result that may already be stored (history) or came from the API. */
+export function sanitizeSafetyResult(result: SafetyResult): SafetyResult {
+  const title = plainAskText(result.title, 120) || 'Result';
+  const summary = plainAskText(result.summary, 800) || title;
+  const western = result.western
+    ? {
+        tier: asTier(result.western.tier),
+        summary: plainAskText(result.western.summary, 400) || undefined,
+      }
+    : undefined;
+  const tcm = result.tcm
+    ? {
+        tier: asTier(result.tcm.tier),
+        summary: plainAskText(result.tcm.summary, 400) || undefined,
+      }
+    : undefined;
+  const items = result.items
+    ?.map(asItem)
+    .filter((x): x is SafetyItem => Boolean(x))
+    .slice(0, 12);
+  const caveats = result.caveats
+    ?.map((c) => plainAskText(c, 200))
+    .filter(Boolean)
+    .slice(0, 4);
+  return {
+    ...result,
+    title,
+    summary,
+    western: western ?? result.western,
+    tcm: tcm ?? result.tcm,
+    items: items?.length ? items : undefined,
+    caveats: caveats?.length ? caveats : undefined,
+  };
+}
+
 /**
- * Extract a structured SafetyResult from model output (JSON preferred,
- * with free-text fallback so we can still show badges).
+ * Extract a structured SafetyResult from model output (JSON preferred).
+ * Markup-only dumps (e.g. a full HTML page) return null so the UI can
+ * show a parse error instead of raw tags.
  */
 export function extractSafetyResult(
   text: string,
@@ -84,61 +247,60 @@ export function extractSafetyResult(
 ): SafetyResult | null {
   if (!text?.trim()) return null;
 
-  // 1) Prefer JSON object
-  try {
-    const cleaned = text.replace(/```json\s*|```/g, '').trim();
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start >= 0 && end > start) {
-      const obj = JSON.parse(cleaned.slice(start, end + 1)) as Record<
-        string,
-        unknown
-      >;
-      const summary = String(obj.summary ?? obj.description ?? '').trim();
-      const title = String(obj.title ?? obj.name ?? 'Result').trim();
-      const western =
-        asPerspective(obj.western ?? obj.westernMedicine ?? obj.modern) ??
-        undefined;
-      const tcm =
-        asPerspective(
-          obj.tcm ?? obj.chineseMedicine ?? obj.chinese_medical ?? obj.cm
-        ) ?? undefined;
-      const items = parseItems(
-        obj.items ?? obj.ingredients ?? obj.components ?? obj.entries
+  const obj = parseJsonObject(text);
+  if (obj) {
+    const summary = plainAskText(obj.summary ?? obj.description ?? '', 800);
+    const title = plainAskText(obj.title ?? obj.name ?? '', 120) || 'Result';
+    const western =
+      asPerspective(obj.western ?? obj.westernMedicine ?? obj.modern) ??
+      undefined;
+    const tcm =
+      asPerspective(
+        obj.tcm ?? obj.chineseMedicine ?? obj.chinese_medical ?? obj.cm
+      ) ?? undefined;
+    const items = parseItems(
+      obj.items ?? obj.ingredients ?? obj.components ?? obj.entries
+    );
+    let tier = asTier(
+      obj.tier ?? obj.level ?? obj.risk ?? western?.tier ?? tcm?.tier
+    );
+    if (items?.length) {
+      const worst = items.reduce(
+        (acc, it) =>
+          tierSeverity(it.tier) < tierSeverity(acc) ? it.tier : acc,
+        tier
       );
-      let tier = asTier(
-        obj.tier ?? obj.level ?? obj.risk ?? western?.tier ?? tcm?.tier
-      );
-      // Overall tier: at least as cautious as any listed item
-      if (items?.length) {
-        const worst = items.reduce(
-          (acc, it) =>
-            tierSeverity(it.tier) < tierSeverity(acc) ? it.tier : acc,
-          tier
-        );
-        tier = worst;
-      }
-      if (summary || title || western || tcm || items?.length) {
-        return {
-          tier,
-          title: title || 'Result',
-          summary:
-            summary || western?.summary || tcm?.summary || title || items?.[0]?.name || '',
-          caveats: Array.isArray(obj.caveats)
-            ? obj.caveats.map(String).slice(0, 4)
-            : undefined,
-          locale,
-          western: western ?? { tier },
-          tcm: tcm ?? { tier: 'unknown' },
-          items,
-        };
-      }
+      tier = worst;
     }
-  } catch {
-    // fall through to heuristics
+    if (summary || title !== 'Result' || western || tcm || items?.length) {
+      return {
+        tier,
+        title,
+        summary:
+          summary ||
+          western?.summary ||
+          tcm?.summary ||
+          title ||
+          items?.[0]?.name ||
+          '',
+        caveats: Array.isArray(obj.caveats)
+          ? obj.caveats
+              .map((c) => plainAskText(c, 200))
+              .filter(Boolean)
+              .slice(0, 4)
+          : undefined,
+        locale,
+        western: western ?? { tier },
+        tcm: tcm ?? { tier: 'unknown' },
+        items,
+      };
+    }
   }
 
-  // 2) Heuristic free-text extraction
+  if (looksLikeRawPayload(text) || looksLikeMarkupDump(text)) {
+    return null;
+  }
+
   const lower = text.toLowerCase();
   let tier: SafetyTier = 'unknown';
   if (
@@ -171,17 +333,13 @@ export function extractSafetyResult(
     tier = 'amber';
   }
 
-  const lines = text
-    .split(/\n+/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  const title = (lines[0] ?? 'Result').slice(0, 80);
-  const summary = lines.slice(0, 4).join(' ').slice(0, 600);
-
+  const cleaned = plainAskText(text, 600);
+  if (!cleaned || looksLikeRawPayload(cleaned)) return null;
+  const title = cleaned.slice(0, 80);
   return {
     tier,
     title,
-    summary: summary || title,
+    summary: cleaned,
     locale,
     western: { tier },
     tcm: { tier: 'unknown' },
