@@ -609,8 +609,8 @@ export function AskScreen({ state }: { state: AppState }) {
       : t('ask.placeholder');
 
   return (
-    <>
-      <header className="page-heading ask-page-heading">
+    <div className="layout-grid">
+      <header className="page-heading ask-page-heading span-2">
         <div className="ask-header-top">
           <h1>{t('ask.title')}</h1>
           <span className={`ask-mode-badge ${isBabyMode ? 'is-baby' : 'is-pregnancy'}`}>
@@ -651,7 +651,7 @@ export function AskScreen({ state }: { state: AppState }) {
       </header>
 
       {/* Context telemetry bar */}
-      <section className="card ask-context-card">
+      <section className="card ask-context-card span-2">
         <div className="ask-context-head">
           <div className="ask-context-info">
             <Info size={15} className="ask-context-icon" />
@@ -730,7 +730,7 @@ export function AskScreen({ state }: { state: AppState }) {
       </section>
 
       {/* Composer Card */}
-      <section className="card stack ask-composer">
+      <section className="card stack ask-composer span-2">
         {/* Hidden Camera inputs */}
         <input
           ref={cameraRef}
@@ -874,14 +874,14 @@ export function AskScreen({ state }: { state: AppState }) {
 
       {/* Answer Result Display */}
       {result && (
-        <section className="card ask-result-card">
+        <section className="card ask-result-card span-2">
           <AskResultPanel result={result} provider={lastProvider} t={t} />
         </section>
       )}
 
       {/* Recent Question History */}
       {recent.length > 0 && (
-        <section className="card ask-history-card">
+        <section className="card ask-history-card span-2">
           <div className="ask-history-head">
             <h2 className="section-title" style={{ marginBottom: 0 }}>
               {t('ask.history')}
@@ -935,7 +935,7 @@ export function AskScreen({ state }: { state: AppState }) {
           </ul>
         </section>
       )}
-    </>
+    </div>
   );
 }
 
