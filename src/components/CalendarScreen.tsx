@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronUp, Plus, X } from 'lucide-react';
 import { DayAgenda } from './DayAgenda';
-import { eventTypeIcon, QuickLogGlyph } from './eventIcons';
+import { eventTypeIcon, QuickLogGlyph, worryQuickIcon } from './eventIcons';
 import { MedicineAutocomplete } from './MedicineAutocomplete';
 import { StyledCheckbox } from './ui/StyledCheckbox';
 import { StyledDateField } from './ui/StyledDateField';
@@ -16,6 +16,7 @@ import {
   EVENT_TYPES,
   filterEventsForScope,
   isBabyLogType,
+  isWorryLogType,
   localHm,
   parseTimesInput,
   preferredCompleteKind,
@@ -43,12 +44,24 @@ import { localeTag } from '../core/i18n';
 import { todayIso, addDays } from '../core/pregnancy/engine';
 import { BabyLogSheet, type BabyLogMode } from './BabyLogSheet';
 import { FoldCard } from './FoldCard';
+import { WorryLogSheet } from './WorryLogSheet';
+import { LoggedToast, WorrySummaryCard } from './WorrySummaryCard';
+import {
+  MOVEMENT_QUICK_IDS,
+  WORRY_QUICK_IDS,
+  detailsFromQuick,
+  isInstantWorryQuick,
+  stampWorryLog,
+  worryTitle,
+  type WorryQuickId,
+} from '../core/pregnancy/worries';
 import type { AppState } from '../hooks/useAppState';
 import type {
   CalendarEvent,
   EventType,
   IndicatorKind,
   Recurrence,
+  WorryDetails,
 } from '../core/types';
 
 type ScheduleMode = 'date' | 'week' | 'both';
@@ -96,6 +109,12 @@ export function CalendarScreen({ state }: { state: AppState }) {
   const currentBaby = activeBaby(babies, settings.activeBabyId);
   const [babyLogEvent, setBabyLogEvent] = useState<CalendarEvent | null>(null);
   const [babyLogNew, setBabyLogNew] = useState<BabyLogMode | null>(null);
+  const [worryEvent, setWorryEvent] = useState<CalendarEvent | null>(null);
+  const [worryNew, setWorryNew] = useState<WorryQuickId | null>(null);
+  const [worryToast, setWorryToast] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
   const [scope, setScope] = useState<CalendarScope>('all');
   const [view, setView] = useState<CalendarViewMode>('month');
   const [anchor, setAnchor] = useState(todayIso());
@@ -164,12 +183,23 @@ export function CalendarScreen({ state }: { state: AppState }) {
     getScrollMain()?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const logMovementNow = (preset: WorryQuickId) => {
+    const details = {
+      kind: 'movement',
+      ...detailsFromQuick(preset),
+    } as WorryDetails;
+    const id = crypto.randomUUID();
+    saveEvent({ id, ...stampWorryLog(details, t) });
+    setWorryToast({ id, title: worryTitle(details, t) });
+  };
+
   const indicatorMeta = getIndicatorMeta(form.indicatorKind);
 
   type OpenPreset =
     | { type: 'medicine' }
     | { type: 'medicine_log' }
     | { type: 'indicator'; kind?: IndicatorKind }
+    | { type: 'worry'; preset?: WorryQuickId }
     | { type: EventType };
 
   const openNew = (preset: OpenPreset | boolean = { type: 'medicine' }) => {
@@ -184,6 +214,16 @@ export function CalendarScreen({ state }: { state: AppState }) {
     if (isBabyLogType(p.type)) {
       if (!logBabyId) return;
       setBabyLogNew(p.type as BabyLogMode);
+      return;
+    }
+
+    if (p.type === 'worry') {
+      const preset = 'preset' in p && p.preset ? p.preset : 'more';
+      if (isInstantWorryQuick(preset)) {
+        logMovementNow(preset);
+        return;
+      }
+      setWorryNew(preset);
       return;
     }
 
@@ -215,6 +255,10 @@ export function CalendarScreen({ state }: { state: AppState }) {
   const openEdit = (e: CalendarEvent) => {
     if (isBabyLogType(e.type) || (e.type === 'indicator' && e.babyId)) {
       setBabyLogEvent(e);
+      return;
+    }
+    if (isWorryLogType(e.type)) {
+      setWorryEvent(e);
       return;
     }
     setEditId(e.id);
@@ -436,6 +480,7 @@ export function CalendarScreen({ state }: { state: AppState }) {
             </div>
           </div>
         </button>
+        {!isBabyLogType(e.type) && !isWorryLogType(e.type) && (
         <div className="event-actions">
           {done ? (
             <button
@@ -461,6 +506,7 @@ export function CalendarScreen({ state }: { state: AppState }) {
             </button>
           )}
         </div>
+        )}
       </div>
     );
   };
@@ -550,8 +596,56 @@ export function CalendarScreen({ state }: { state: AppState }) {
                     </button>
                 ))}
               </div>
-              <p className="quick-log-kicker">{t('calendar.quickDiary')}</p>
             </>
+          )}
+          {!hidePreg && (
+            <>
+              <p className="quick-log-kicker">{t('calendar.quickMovement')}</p>
+              <div className="quick-log-grid is-worry is-movement">
+                {MOVEMENT_QUICK_IDS.map((id) => {
+                  const Icon = worryQuickIcon(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`quick-log-btn is-worry is-${id}`}
+                      onClick={() => openNew({ type: 'worry', preset: id })}
+                    >
+                      <span className={`quick-log-icon is-worry is-${id}`} aria-hidden>
+                        <Icon size={26} strokeWidth={2.05} />
+                      </span>
+                      <span className="quick-log-label">
+                        {t(`calendar.worry.quick.${id}`)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="quick-log-kicker">{t('calendar.quickWorry')}</p>
+              <div className="quick-log-grid is-worry">
+                {WORRY_QUICK_IDS.map((id) => {
+                  const Icon = worryQuickIcon(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`quick-log-btn is-worry is-${id}`}
+                      onClick={() => openNew({ type: 'worry', preset: id })}
+                    >
+                      <span className={`quick-log-icon is-worry is-${id}`} aria-hidden>
+                        <Icon size={26} strokeWidth={2.05} />
+                      </span>
+                      <span className="quick-log-label">
+                        {t(`calendar.worry.quick.${id}`)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+          {(hasBabies || !hidePreg) && (
+            <p className="quick-log-kicker">{t('calendar.quickDiary')}</p>
           )}
           <div className="quick-log-grid">
             {EVENT_TYPES.map((type) => (
@@ -569,6 +663,17 @@ export function CalendarScreen({ state }: { state: AppState }) {
             ))}
           </div>
         </FoldCard>
+
+        {!hidePreg && (
+          <WorrySummaryCard
+            events={events}
+            t={t}
+            locale={settings.locale}
+            onEdit={openEdit}
+            onLog={() => openNew({ type: 'worry', preset: 'more' })}
+            onInstantLog={logMovementNow}
+          />
+        )}
       </div>
 
       {(view === 'week' || view === 'month') && (
@@ -1261,6 +1366,46 @@ export function CalendarScreen({ state }: { state: AppState }) {
           onSave={(input) => {
             saveEvent(input);
             setBabyLogNew(null);
+          }}
+        />
+      )}
+
+      {worryEvent && (
+        <WorryLogSheet
+          t={t}
+          editing={worryEvent}
+          onClose={() => setWorryEvent(null)}
+          onSave={(input) => {
+            saveEvent(input);
+            setWorryEvent(null);
+          }}
+          onDelete={(id) => {
+            removeEvent(id);
+            setWorryEvent(null);
+          }}
+        />
+      )}
+
+      {worryToast && (
+        <LoggedToast
+          text={t('calendar.worry.logged', { title: worryToast.title })}
+          undoLabel={t('calendar.worry.undo')}
+          onUndo={() => {
+            removeEvent(worryToast.id);
+            setWorryToast(null);
+          }}
+          onGone={() => setWorryToast(null)}
+        />
+      )}
+
+      {worryNew && (
+        <WorryLogSheet
+          t={t}
+          preset={worryNew}
+          onClose={() => setWorryNew(null)}
+          onSave={(input) => {
+            saveEvent(input);
+            setWorryNew(null);
           }}
         />
       )}

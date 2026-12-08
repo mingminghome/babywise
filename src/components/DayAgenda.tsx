@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { eventTypeIcon } from './eventIcons';
-import { isBabyLogType } from '../core/calendar/meta';
+import { isBabyLogType, isWorryLogType } from '../core/calendar/meta';
 import {
   completeActionKey,
   eventTimeLabel,
@@ -93,7 +93,8 @@ function Action({
     e.type === 'medicine_log' ||
     e.type === 'note' ||
     e.type === 'indicator' ||
-    isBabyLogType(e.type)
+    isBabyLogType(e.type) ||
+    isWorryLogType(e.type)
   ) {
     return null;
   }
@@ -177,6 +178,7 @@ export function DayAgenda({
   const babyCare = items.filter(
     (e) => isBabyLogType(e.type) || (e.type === 'indicator' && Boolean(e.babyId))
   );
+  const worries = items.filter((e) => isWorryLogType(e.type));
 
   const charted = chartableSeries(allEvents);
   const chartedKinds = new Set(charted.map((c) => c.kind));
@@ -260,7 +262,8 @@ export function DayAgenda({
       sumTiles.length +
       multiVitalGroups.length +
       chartsForDay.length +
-      babyCare.length >
+      babyCare.length +
+      worries.length >
     0;
 
   const toggleId = (id: string) => {
@@ -596,6 +599,57 @@ export function DayAgenda({
                   {!selecting && (
                     <Action e={e} dayIso={dayIso} t={t} onComplete={onComplete} />
                   )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {worries.length > 0 && (
+        <section className="day-section">
+          <h3 className="day-section-title">
+            <Activity size={15} aria-hidden />
+            {t('calendar.sectionWorry')}
+          </h3>
+          <div className="day-section-body">
+            {[...worries].toSorted(sortByEventTime).map((e) => {
+              const Icon = eventTypeIcon(e.type);
+              const clock = eventTimeLabel(e);
+              const isSel = selected.has(e.id);
+              return (
+                <article
+                  key={e.id}
+                  className={`day-card ${isSel ? 'is-selected' : ''}`}
+                >
+                  {selecting && (
+                    <button
+                      type="button"
+                      className="day-select-hit"
+                      aria-pressed={isSel}
+                      aria-label={t('calendar.selectItem')}
+                      onClick={() => toggleId(e.id)}
+                    >
+                      <SelectMark on={isSel} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="day-card-main"
+                    onClick={() => onItemActivate(e)}
+                  >
+                    <span className={`day-card-icon is-worry is-${e.worry?.kind ?? 'other'}`} aria-hidden>
+                      <Icon size={18} />
+                    </span>
+                    <div className="day-card-copy">
+                      <div className="day-card-title">{e.title}</div>
+                      <div className="day-card-meta muted">
+                        {t('calendar.types.worry')}
+                        {clock ? ` · ${clock}` : ''}
+                        {e.notes ? ` · ${e.notes}` : ''}
+                      </div>
+                    </div>
+                  </button>
                 </article>
               );
             })}

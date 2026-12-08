@@ -955,6 +955,7 @@ const deFill: MessageTree = {
       indicator: 'Messwert',
       reminder: 'Erinnerung',
       note: 'Notiz',
+      worry: 'Sorge',
     },
     indicatorKinds: {
       weight: 'Gewicht',
@@ -1055,6 +1056,7 @@ const frFill: MessageTree = {
       indicator: 'Mesure',
       reminder: 'Rappel',
       note: 'Note',
+      worry: 'Inquiétude',
     },
     indicatorKinds: {
       weight: 'Poids',
@@ -1155,6 +1157,7 @@ const esFill: MessageTree = {
       indicator: 'Medida',
       reminder: 'Recordatorio',
       note: 'Nota',
+      worry: 'Molestia',
     },
     indicatorKinds: {
       weight: 'Peso',
@@ -1255,6 +1258,7 @@ const itFill: MessageTree = {
       indicator: 'Misura',
       reminder: 'Promemoria',
       note: 'Nota',
+      worry: 'Fastidio',
     },
     indicatorKinds: {
       weight: 'Peso',
@@ -1355,6 +1359,7 @@ const ptFill: MessageTree = {
       indicator: 'Medição',
       reminder: 'Lembrete',
       note: 'Nota',
+      worry: 'Incómodo',
     },
     indicatorKinds: {
       weight: 'Peso',
@@ -1455,6 +1460,7 @@ const nlFill: MessageTree = {
       indicator: 'Meting',
       reminder: 'Herinnering',
       note: 'Notitie',
+      worry: 'Klacht',
     },
     indicatorKinds: {
       weight: 'Gewicht',
@@ -1555,6 +1561,7 @@ const plFill: MessageTree = {
       indicator: 'Pomiar',
       reminder: 'Przypomnienie',
       note: 'Notatka',
+      worry: 'Dolegliwość',
     },
     indicatorKinds: {
       weight: 'Waga',
@@ -1655,6 +1662,7 @@ const svFill: MessageTree = {
       indicator: 'Mätning',
       reminder: 'Påminnelse',
       note: 'Anteckning',
+      worry: 'Besvär',
     },
     indicatorKinds: {
       weight: 'Vikt',

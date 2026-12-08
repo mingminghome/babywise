@@ -34,6 +34,10 @@ export function isBabyLogType(type: EventType): boolean {
   );
 }
 
+export function isWorryLogType(type: EventType): boolean {
+  return type === 'worry';
+}
+
 /** Filter the shared calendar: all, pregnancy-only, or one born baby. */
 export type CalendarScope = 'all' | 'mother' | string;
 

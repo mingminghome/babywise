@@ -76,7 +76,8 @@ export type EventType =
   | 'sleep'
   | 'pump'
   | 'tummy'
-  | 'spitup';
+  | 'spitup'
+  | 'worry';
 
 export type Recurrence = 'none' | 'daily' | 'weekly';
 
@@ -163,6 +164,48 @@ export type SpitupAmount = 'small' | 'medium' | 'large';
 
 export type SpitupDetails = {
   amount?: SpitupAmount;
+};
+
+/** Pregnancy symptom / worry diary (spotting, pain, fetal movement, …). */
+export type WorryKind =
+  | 'spotting'
+  | 'pain'
+  | 'movement'
+  | 'swelling'
+  | 'dizziness'
+  | 'fluid'
+  | 'contraction'
+  | 'nausea'
+  | 'other';
+
+export type SpottingColor =
+  | 'very_light_pink'
+  | 'pink'
+  | 'brown'
+  | 'red'
+  | 'heavy';
+
+export type SpottingSeenIn = 'urine' | 'pad' | 'wipe' | 'other';
+
+export type PainLocation =
+  | 'stomach'
+  | 'pelvic'
+  | 'back'
+  | 'head'
+  | 'cramp'
+  | 'other';
+
+export type MovementLevel = 'too_active' | 'normal' | 'reduced' | 'none';
+
+export type WorrySeverity = 'mild' | 'moderate' | 'strong';
+
+export type WorryDetails = {
+  kind: WorryKind;
+  spottingColor?: SpottingColor;
+  spottingSeenIn?: SpottingSeenIn;
+  painLocation?: PainLocation;
+  movement?: MovementLevel;
+  severity?: WorrySeverity;
 };
 
 /** Born-baby profile (siblings / twins = multiple records). */
@@ -281,6 +324,8 @@ export type CalendarEvent = {
   tummy?: TummyDetails;
   /** Present when type === 'spitup'. */
   spitup?: SpitupDetails;
+  /** Present when type === 'worry'. */
+  worry?: WorryDetails;
   /**
    * Stable care-plan id (e.g. well-baby visit) so generating reminders
    * is idempotent per baby.

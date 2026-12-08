@@ -30,6 +30,7 @@ Useful for:
 | **Baby diary** | Multiple babies: feeds, diapers, sleep, pumping, tummy time, spit-up, growth |
 | **Labor timer** | Contraction stopwatch with 5-1-1 / 4-1-1 / custom helper (in **Tools**) |
 | **Calendar** | One diary for pregnancy and baby logs (date and/or pregnancy week) |
+| **Pregnancy worries** | Spotting, pain, baby movement, and other notes; 7 / 14 / 30-day history on Home |
 | **Share / copy** | Multi-select day items → OS share or clipboard |
 | **Export / import** | Full JSON backup (profile, babies, calendar, labor, settings, Ask history) |
 | **Ask** | Text and/or photo → food, medicine, symptom, or newborn-care questions |
@@ -46,6 +47,7 @@ AI answers can be wrong — always confirm with a clinician. Details: [SECURITY.
 - **Born-baby care** — multiple baby profiles (twins/siblings); feed, diaper, sleep, pump, tummy time, spit-up, growth/temp
 - **Labor timer** — Tools tab; start/stop stopwatch, rest vs contraction labels, 5-1-1 / 4-1-1 / custom “when to go” helper
 - **Calendar** — one diary for pregnancy and baby; filter All / Pregnancy / each baby; schedule by date and/or pregnancy week
+- **Pregnancy worries** — quick-log spotting (pink / light pink when peeing), pain, baby too active / quiet, and more; 7 / 14 / 30-day history on Home and Calendar
 - **Postpartum Home** — Settings can hide pregnancy week UI after birth
 - **Share / copy** — multi-select day items; OS share sheet (IM apps) or clipboard
 - **Export / import** — download or share a JSON backup; import with **replace all** or **merge**

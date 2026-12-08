@@ -37,7 +37,16 @@ import { DayAgenda } from './DayAgenda';
 import { FoldCard } from './FoldCard';
 import { ReadingChart } from './ReadingChart';
 import { StyledDateField } from './ui/StyledDateField';
+import { WorryLogSheet } from './WorryLogSheet';
+import { LoggedToast, WorrySummaryCard } from './WorrySummaryCard';
 import type { AppState } from '../hooks/useAppState';
+import type { CalendarEvent, WorryDetails } from '../core/types';
+import {
+  detailsFromQuick,
+  stampWorryLog,
+  worryTitle,
+  type WorryQuickId,
+} from '../core/pregnancy/worries';
 
 export function PregnancyView({ state }: { state: AppState }) {
   const {
@@ -47,6 +56,8 @@ export function PregnancyView({ state }: { state: AppState }) {
     t,
     ga,
     events,
+    saveEvent,
+    removeEvent,
     setTab,
     markComplete,
     laborSessions,
@@ -63,6 +74,22 @@ export function PregnancyView({ state }: { state: AppState }) {
   );
   const [babySheet, setBabySheet] = useState(false);
   const [babyConfirm, setBabyConfirm] = useState(false);
+  const [worryEvent, setWorryEvent] = useState<CalendarEvent | null>(null);
+  const [worryNew, setWorryNew] = useState<WorryQuickId | null>(null);
+  const [worryToast, setWorryToast] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+
+  const logMovementNow = (preset: WorryQuickId) => {
+    const details = {
+      kind: 'movement',
+      ...detailsFromQuick(preset),
+    } as WorryDetails;
+    const id = crypto.randomUUID();
+    saveEvent({ id, ...stampWorryLog(details, t) });
+    setWorryToast({ id, title: worryTitle(details, t) });
+  };
   const [editing, setEditing] = useState(!profile);
   const [method, setMethod] = useState<ProfileMethod>(profile?.method ?? 'lmp');
   const [dateValue, setDateValue] = useState(
@@ -363,6 +390,15 @@ export function PregnancyView({ state }: { state: AppState }) {
             </FoldCard>
           )}
 
+          <WorrySummaryCard
+            events={motherEvents}
+            t={t}
+            locale={locale}
+            onEdit={(e) => setWorryEvent(e)}
+            onLog={() => setWorryNew('more')}
+            onInstantLog={logMovementNow}
+          />
+
           {seriesList.length > 0 && (
             <FoldCard foldId="home-charts" title={t('home.chartsTitle')} t={t}>
               <div className="charts-stack">
@@ -444,6 +480,46 @@ export function PregnancyView({ state }: { state: AppState }) {
           </div>,
           document.body
         )}
+
+      {worryToast && (
+        <LoggedToast
+          text={t('calendar.worry.logged', { title: worryToast.title })}
+          undoLabel={t('calendar.worry.undo')}
+          onUndo={() => {
+            removeEvent(worryToast.id);
+            setWorryToast(null);
+          }}
+          onGone={() => setWorryToast(null)}
+        />
+      )}
+
+      {worryEvent && (
+        <WorryLogSheet
+          t={t}
+          editing={worryEvent}
+          onClose={() => setWorryEvent(null)}
+          onSave={(input) => {
+            saveEvent(input);
+            setWorryEvent(null);
+          }}
+          onDelete={(id) => {
+            removeEvent(id);
+            setWorryEvent(null);
+          }}
+        />
+      )}
+
+      {worryNew && (
+        <WorryLogSheet
+          t={t}
+          preset={worryNew}
+          onClose={() => setWorryNew(null)}
+          onSave={(input) => {
+            saveEvent(input);
+            setWorryNew(null);
+          }}
+        />
+      )}
 
       {babySheet && (
         <BabyProfileSheet

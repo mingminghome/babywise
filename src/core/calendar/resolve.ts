@@ -80,7 +80,18 @@ export function isEventActiveOnDate(
     if (start.getDay() !== cur.getDay()) return false;
   }
 
-  if (event.recurrence === 'none' && startDate && !endDate) {
+  const oneShot =
+    event.recurrence === 'none' ||
+    event.type === 'medicine_log' ||
+    event.type === 'indicator' ||
+    event.type === 'worry' ||
+    event.type === 'feed' ||
+    event.type === 'diaper' ||
+    event.type === 'sleep' ||
+    event.type === 'pump' ||
+    event.type === 'tummy' ||
+    event.type === 'spitup';
+  if (oneShot && startDate && !endDate) {
     return dateIso === startDate;
   }
 

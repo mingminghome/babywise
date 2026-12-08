@@ -31,6 +31,7 @@ import type {
   LaborSession,
   PregnancyProfile,
   SpitupAmount,
+  WorryDetails,
 } from '../types';
 
 function uid(seed: string): string {
@@ -553,6 +554,63 @@ export function buildDemoEvents(_profile: PregnancyProfile): CalendarEvent[] {
       updatedAt: now,
     });
   });
+
+  // Pregnancy worry / symptom logs over the last 2 weeks
+  const worrySamples: Array<{ title: string; worry: WorryDetails }> = [
+    {
+      title: 'Very light pink when peeing',
+      worry: {
+        kind: 'spotting',
+        spottingColor: 'very_light_pink',
+        spottingSeenIn: 'urine',
+        severity: 'mild',
+      },
+    },
+    {
+      title: 'Pink when peeing',
+      worry: {
+        kind: 'spotting',
+        spottingColor: 'pink',
+        spottingSeenIn: 'urine',
+        severity: 'mild',
+      },
+    },
+    {
+      title: 'Stomach pain · mild',
+      worry: { kind: 'pain', painLocation: 'stomach', severity: 'mild' },
+    },
+    {
+      title: 'Other pain · moderate',
+      worry: { kind: 'pain', painLocation: 'other', severity: 'moderate' },
+    },
+    {
+      title: 'Baby too active',
+      worry: { kind: 'movement', movement: 'too_active' },
+    },
+    {
+      title: 'Baby less active',
+      worry: { kind: 'movement', movement: 'reduced' },
+    },
+  ];
+  const worryCount = randInt(4, 8);
+  for (let i = 0; i < worryCount; i++) {
+    const sample = pick(worrySamples);
+    const day = addDays(today, -randInt(0, 13));
+    const t = hm(randInt(7, 22));
+    events.push({
+      id: uid(`worry-${i}`),
+      title: sample.title,
+      type: 'worry',
+      startAt: day,
+      timesOfDay: [t],
+      takenAt: `${day}T${t}:00`,
+      worry: sample.worry,
+      recurrence: 'none',
+      notes: Math.random() < 0.35 ? 'Sample diary note' : undefined,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
 
   // Note
   if (Math.random() < 0.8) {

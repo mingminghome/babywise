@@ -96,6 +96,7 @@ export function formatEventsForShare(opts: ShareFormatOpts): string {
     'sleep',
     'tummy',
     'spitup',
+    'worry',
   ] as const;
   const byType = new Map<string, CalendarEvent[]>();
   for (const e of events) {
