@@ -1,6 +1,7 @@
 /**
  * Randomized local sample data for demos / QA.
  * Writes only to this browser’s localStorage.
+ * Includes worry notes and one-tap baby-movement stamps so Home’s 7/14/30 card is populated.
  */
 import { getSettings, saveBabies, saveEvents, saveLaborSessions, saveProfile, saveSettings } from './store';
 import { buildCheckupEvent, WELL_BABY_CHECKUPS } from '../baby/checkups';
@@ -29,6 +30,7 @@ import type {
   FeedSide,
   IndicatorKind,
   LaborSession,
+  MovementLevel,
   PregnancyProfile,
   SpitupAmount,
   WorryDetails,
@@ -555,7 +557,48 @@ export function buildDemoEvents(_profile: PregnancyProfile): CalendarEvent[] {
     });
   });
 
-  // Pregnancy worry / symptom logs over the last 2 weeks
+  // One-tap baby movement over ~2 weeks (Home / Calendar 7·14·30 card)
+  const moveDays = randInt(12, 18);
+  let moveIdx = 0;
+  for (let d = 0; d < moveDays; d++) {
+    const day = addDays(today, -d);
+    const n = randInt(1, 3);
+    for (let i = 0; i < n; i++) {
+      const roll = Math.random();
+      const movement: MovementLevel =
+        roll < 0.7
+          ? 'normal'
+          : roll < 0.84
+            ? 'too_active'
+            : roll < 0.95
+              ? 'reduced'
+              : 'none';
+      const title =
+        movement === 'too_active'
+          ? 'Baby too active'
+          : movement === 'reduced'
+            ? 'Baby less active'
+            : movement === 'none'
+              ? 'Baby not active'
+              : 'Baby moved';
+      const hour = Math.min(22, 8 + i * randInt(3, 5));
+      const t = hm(hour);
+      events.push({
+        id: uid(`move-${moveIdx++}`),
+        title,
+        type: 'worry',
+        startAt: day,
+        timesOfDay: [t],
+        takenAt: `${day}T${t}:00`,
+        worry: { kind: 'movement', movement },
+        recurrence: 'none',
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+  }
+
+  // Spotting, pain, and other notes mixed over ~3 weeks
   const worrySamples: Array<{ title: string; worry: WorryDetails }> = [
     {
       title: 'Very light pink when peeing',
@@ -584,18 +627,18 @@ export function buildDemoEvents(_profile: PregnancyProfile): CalendarEvent[] {
       worry: { kind: 'pain', painLocation: 'other', severity: 'moderate' },
     },
     {
-      title: 'Baby too active',
-      worry: { kind: 'movement', movement: 'too_active' },
+      title: 'Swelling · mild',
+      worry: { kind: 'swelling', severity: 'mild' },
     },
     {
-      title: 'Baby less active',
-      worry: { kind: 'movement', movement: 'reduced' },
+      title: 'Nausea · mild',
+      worry: { kind: 'nausea', severity: 'mild' },
     },
   ];
   const worryCount = randInt(4, 8);
   for (let i = 0; i < worryCount; i++) {
     const sample = pick(worrySamples);
-    const day = addDays(today, -randInt(0, 13));
+    const day = addDays(today, -randInt(0, 20));
     const t = hm(randInt(7, 22));
     events.push({
       id: uid(`worry-${i}`),
@@ -606,7 +649,7 @@ export function buildDemoEvents(_profile: PregnancyProfile): CalendarEvent[] {
       takenAt: `${day}T${t}:00`,
       worry: sample.worry,
       recurrence: 'none',
-      notes: Math.random() < 0.35 ? 'Sample diary note' : undefined,
+      notes: Math.random() < 0.3 ? 'Sample diary note' : undefined,
       createdAt: now,
       updatedAt: now,
     });

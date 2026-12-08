@@ -30,7 +30,8 @@ Useful for:
 | **Baby diary** | Multiple babies: feeds, diapers, sleep, pumping, tummy time, spit-up, growth |
 | **Labor timer** | Contraction stopwatch with 5-1-1 / 4-1-1 / custom helper (in **Tools**) |
 | **Calendar** | One diary for pregnancy and baby logs (date and/or pregnancy week) |
-| **Pregnancy worries** | Spotting, pain, baby movement, and other notes; 7 / 14 / 30-day history on Home |
+| **Pregnancy worries** | Spotting, pain, and other notes; 7 / 14 / 30-day history on Home and Calendar |
+| **Baby movement** | One tap on Home or Calendar: moved / active / quiet / still, with undo |
 | **Share / copy** | Multi-select day items → OS share or clipboard |
 | **Export / import** | Full JSON backup (profile, babies, calendar, labor, settings, Ask history) |
 | **Ask** | Text and/or photo → food, medicine, symptom, or newborn-care questions |
@@ -47,7 +48,8 @@ AI answers can be wrong — always confirm with a clinician. Details: [SECURITY.
 - **Born-baby care** — multiple baby profiles (twins/siblings); feed, diaper, sleep, pump, tummy time, spit-up, growth/temp
 - **Labor timer** — Tools tab; start/stop stopwatch, rest vs contraction labels, 5-1-1 / 4-1-1 / custom “when to go” helper
 - **Calendar** — one diary for pregnancy and baby; filter All / Pregnancy / each baby; schedule by date and/or pregnancy week
-- **Pregnancy worries** — quick-log spotting (pink / light pink when peeing), pain, baby too active / quiet, and more; 7 / 14 / 30-day history on Home and Calendar
+- **Pregnancy worries** — quick-log spotting (pink / light pink when peeing), pain, and more; 7 / 14 / 30-day history on Home and Calendar
+- **Baby movement** — one tap to log moved / active / quiet / still (Home or Calendar), with a 4-second undo toast
 - **Postpartum Home** — Settings can hide pregnancy week UI after birth
 - **Share / copy** — multi-select day items; OS share sheet (IM apps) or clipboard
 - **Export / import** — download or share a JSON backup; import with **replace all** or **merge**
@@ -58,7 +60,7 @@ AI answers can be wrong — always confirm with a clinician. Details: [SECURITY.
 - **Notifications** — local reminders via service worker + Notification API (no push server); test button in Settings
 - **Navigation** — bottom: Home · Calendar · Tools · Ask (+ **Baby** when baby care is on); top-right: About · Settings
 - **Clean local data** — selective or full wipe (including babies and labor sessions)
-- **i18n** — English, Traditional Chinese, plus EU shells (DE, FR, ES, IT, PT, NL, PL, SV; missing strings fall back to English)
+- **i18n** — English and Traditional Chinese in full; DE, FR, ES, IT, PT, NL, PL, SV cover the same worry and movement UI (other missing strings still fall back to English)
 
 ### Navigation (UX)
 

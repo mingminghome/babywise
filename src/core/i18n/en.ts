@@ -682,7 +682,7 @@ export const en: MessageTree = {
     cleanConfirm: 'Clean',
     loadSample: 'Load sample data',
     loadSampleHint:
-      'Fills this browser with a random demo: pregnancy (sometimes late, so the labor card can show), one or two babies with care logs, a labor diary, medicines, and readings. Replaces profile, calendar, babies, and labor on this device. Ask history stays. Each load is different.',
+      'Fills this browser with a random demo: pregnancy (sometimes late, so the labor card can show), one or two babies with care logs, a labor diary, medicines, readings, worry notes, and one-tap baby movement over recent days. Replaces profile, calendar, babies, and labor on this device. Ask history stays. Each load is different.',
     loadSampleConfirm:
       'Replace your local pregnancy, calendar, babies, and labor data with a new random sample? Those items on this device will be overwritten.',
     loadSampleDone: 'Sample data loaded.',
