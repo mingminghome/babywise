@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronUp, Plus, X } from 'lucide-react';
+import {
+  Activity,
+  CalendarHeart,
+  ChevronUp,
+  HeartPulse,
+  Milk,
+  Pill,
+  StickyNote,
+  X,
+} from 'lucide-react';
 import { DayAgenda } from './DayAgenda';
+import { FloatingAddMenu, type FloatingAddAction } from './ui/FloatingAddMenu';
 import { eventTypeIcon, QuickLogGlyph, worryQuickIcon } from './eventIcons';
 import { MedicineAutocomplete } from './MedicineAutocomplete';
 import { StyledCheckbox } from './ui/StyledCheckbox';
@@ -103,6 +113,8 @@ export function CalendarScreen({ state }: { state: AppState }) {
     settings,
     babies,
     t,
+    pendingCalendarAdd,
+    clearPendingCalendarAdd,
   } = state;
   const hidePreg = settings.hidePregnancy === true;
   const hasBabies = babies.length > 0 && settings.babyCareEnabled === true;
@@ -123,6 +135,7 @@ export function CalendarScreen({ state }: { state: AppState }) {
   const [editId, setEditId] = useState<string | undefined>();
   const [form, setForm] = useState(emptyForm);
   const [showBackTop, setShowBackTop] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const [dupConfirmName, setDupConfirmName] = useState<string | null>(null);
 
   useEffect(() => {
@@ -251,6 +264,15 @@ export function CalendarScreen({ state }: { state: AppState }) {
     });
     setSheetOpen(true);
   };
+
+  useEffect(() => {
+    if (!pendingCalendarAdd) return;
+    const type = pendingCalendarAdd;
+    clearPendingCalendarAdd();
+    openNew({ type });
+    // openNew is recreated each render; pendingCalendarAdd is the trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingCalendarAdd]);
 
   const openEdit = (e: CalendarEvent) => {
     if (isBabyLogType(e.type) || (e.type === 'indicator' && e.babyId)) {
@@ -511,8 +533,56 @@ export function CalendarScreen({ state }: { state: AppState }) {
     );
   };
 
+  const babyScoped = hasBabies && scope !== 'all' && scope !== 'mother';
+  const fabActions: FloatingAddAction[] = [
+    {
+      id: 'appointment',
+      label: t('fab.appointment'),
+      icon: <CalendarHeart size={17} />,
+      onSelect: () => openNew({ type: 'appointment' }),
+      primary: !babyScoped,
+    },
+    {
+      id: 'medicine',
+      label: t('fab.medicine'),
+      icon: <Pill size={17} />,
+      onSelect: () => openNew({ type: 'medicine_log' }),
+    },
+    {
+      id: 'reading',
+      label: t('fab.reading'),
+      icon: <Activity size={17} />,
+      onSelect: () => openNew({ type: 'indicator', kind: 'weight' }),
+    },
+    babyScoped
+      ? {
+          id: 'feed',
+          label: t('fab.feed'),
+          icon: <Milk size={18} />,
+          onSelect: () => openNew({ type: 'feed' }),
+          primary: true,
+        }
+      : hidePreg
+        ? {
+            id: 'note',
+            label: t('fab.note'),
+            icon: <StickyNote size={17} />,
+            onSelect: () => openNew({ type: 'note' }),
+          }
+        : {
+            id: 'symptom',
+            label: t('fab.movement'),
+            icon: <HeartPulse size={17} />,
+            onSelect: () => openNew({ type: 'worry', preset: 'more' }),
+          },
+  ];
+
   return (
     <>
+      <header className="page-heading">
+        <h1>{t('calendar.title')}</h1>
+        <p className="subtitle">{t('calendar.subtitle')}</p>
+      </header>
       <div className="cal-chrome">
         <div
           className="cal-view-bar"
@@ -578,7 +648,7 @@ export function CalendarScreen({ state }: { state: AppState }) {
           className="quick-log-card"
           titleClassName="quick-log-title"
         >
-          {hasBabies && (
+          {hasBabies && scope !== 'mother' && (
             <>
               <p className="quick-log-kicker">{t('calendar.quickBaby')}</p>
               <div className="quick-log-grid is-care">
@@ -598,7 +668,7 @@ export function CalendarScreen({ state }: { state: AppState }) {
               </div>
             </>
           )}
-          {!hidePreg && (
+          {!hidePreg && (scope === 'all' || scope === 'mother') && (
             <>
               <p className="quick-log-kicker">{t('calendar.quickMovement')}</p>
               <div className="quick-log-grid is-worry is-movement">
@@ -663,17 +733,6 @@ export function CalendarScreen({ state }: { state: AppState }) {
             ))}
           </div>
         </FoldCard>
-
-        {!hidePreg && (
-          <WorrySummaryCard
-            events={events}
-            t={t}
-            locale={settings.locale}
-            onEdit={openEdit}
-            onLog={() => openNew({ type: 'worry', preset: 'more' })}
-            onInstantLog={logMovementNow}
-          />
-        )}
       </div>
 
       {(view === 'week' || view === 'month') && (
@@ -845,7 +904,18 @@ export function CalendarScreen({ state }: { state: AppState }) {
         )}
       </FoldCard>
 
-      {showBackTop && (
+      {!hidePreg && (scope === 'all' || scope === 'mother') && (
+        <WorrySummaryCard
+          events={events}
+          t={t}
+          locale={settings.locale}
+          onEdit={openEdit}
+          onLog={() => openNew({ type: 'worry', preset: 'more' })}
+          foldId="cal-preg-worries"
+        />
+      )}
+
+      {showBackTop && !fabOpen && (
         <button
           type="button"
           className="fab-secondary"
@@ -857,18 +927,16 @@ export function CalendarScreen({ state }: { state: AppState }) {
         </button>
       )}
 
-      <button
-        type="button"
-        className="fab"
-        aria-label={t('calendar.add')}
-        onClick={() =>
-          openNew({
-            type: hidePreg && hasBabies ? 'feed' : 'medicine_log',
-          })
-        }
-      >
-        <Plus size={28} />
-      </button>
+      <FloatingAddMenu
+        ariaLabel={t('fab.add')}
+        closeLabel={t('fab.close')}
+        actions={fabActions}
+        onOpenChange={setFabOpen}
+        hasBottomOffset={Boolean(worryToast)}
+        hidden={Boolean(
+          sheetOpen || babyLogEvent || babyLogNew || worryEvent || worryNew
+        )}
+      />
 
       {sheetOpen &&
         createPortal(

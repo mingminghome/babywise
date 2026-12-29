@@ -879,6 +879,18 @@ const sv: MessageTree = core(
 );
 
 const deFill: MessageTree = {
+  fab: {
+    add: 'Hinzufügen',
+    close: 'Schließen',
+    appointment: 'Termin / Ultraschall',
+    medicine: 'Medikament / Ergänzung',
+    reading: 'Gewicht / Blutdruck',
+    note: 'Notiz / Beschwerde',
+    movement: 'Bewegung / Beschwerde',
+    reminder: 'Erinnerung / Termin',
+    feed: 'Mahlzeit eintragen',
+    diaper: 'Windel eintragen',
+  },
   home: {
     notPregnant: 'Noch nicht gestartet',
     daysLeft: 'Noch {n} Tage bis zum Termin',
@@ -902,6 +914,7 @@ const deFill: MessageTree = {
     worriesLog: 'Eintragen',
   },
   baby: {
+    subtitle: 'Mahlzeiten, Windeln, Schlaf und Wachstum.',
     justNow: 'gerade eben',
     minutesAgo: 'vor {n} Min.',
     hoursAgo: 'vor {n} Std.',
@@ -948,6 +961,7 @@ const deFill: MessageTree = {
       'Nur ein Tagebuch-Helfer, keine Diagnose. Bei Erstgeburt oder Risiko früher Kontakt zur Klinik.',
   },
   calendar: {
+    subtitle: 'Schwangerschaft und Baby in einem Tagebuch.',
     types: {
       feed: 'Mahlzeit',
       diaper: 'Windel',
@@ -1065,6 +1079,18 @@ const deFill: MessageTree = {
 };
 
 const frFill: MessageTree = {
+  fab: {
+    add: 'Ajouter',
+    close: 'Fermer',
+    appointment: 'Rendez-vous / écho',
+    medicine: 'Médicament / complément',
+    reading: 'Poids / tension',
+    note: 'Note / malaise',
+    movement: 'Mouvement / malaise',
+    reminder: 'Rappel / rendez-vous',
+    feed: 'Noter une tétée',
+    diaper: 'Noter une couche',
+  },
   home: {
     notPregnant: 'Pas encore commencé',
     daysLeft: 'Encore {n} jours avant le terme',
@@ -1088,6 +1114,7 @@ const frFill: MessageTree = {
     worriesLog: 'Noter',
   },
   baby: {
+    subtitle: 'Tétées, couches, sommeil et croissance.',
     justNow: 'à l’instant',
     minutesAgo: 'il y a {n} min',
     hoursAgo: 'il y a {n} h',
@@ -1134,6 +1161,7 @@ const frFill: MessageTree = {
       'Aide de journal, pas un diagnostic. Premier accouchement ou risque : contactez plus tôt.',
   },
   calendar: {
+    subtitle: 'Grossesse et bébé dans un seul journal.',
     types: {
       feed: 'Tétée',
       diaper: 'Couche',
@@ -1251,6 +1279,18 @@ const frFill: MessageTree = {
 };
 
 const esFill: MessageTree = {
+  fab: {
+    add: 'Añadir',
+    close: 'Cerrar',
+    appointment: 'Cita / ecografía',
+    medicine: 'Medicamento / suplemento',
+    reading: 'Peso / tensión',
+    note: 'Nota / molestia',
+    movement: 'Movimiento / molestia',
+    reminder: 'Recordatorio / cita',
+    feed: 'Anotar toma',
+    diaper: 'Anotar pañal',
+  },
   home: {
     notPregnant: 'Aún no ha empezado',
     daysLeft: 'Faltan {n} días para la fecha',
@@ -1274,6 +1314,7 @@ const esFill: MessageTree = {
     worriesLog: 'Anotar',
   },
   baby: {
+    subtitle: 'Tomas, pañales, sueño y crecimiento.',
     justNow: 'ahora mismo',
     minutesAgo: 'hace {n} min',
     hoursAgo: 'hace {n} h',
@@ -1320,6 +1361,7 @@ const esFill: MessageTree = {
       'Ayuda de diario, no un diagnóstico. Primer parto o riesgo: contacta antes.',
   },
   calendar: {
+    subtitle: 'Embarazo y bebé en un solo diario.',
     types: {
       feed: 'Toma',
       diaper: 'Pañal',
@@ -1437,6 +1479,18 @@ const esFill: MessageTree = {
 };
 
 const itFill: MessageTree = {
+  fab: {
+    add: 'Aggiungi',
+    close: 'Chiudi',
+    appointment: 'Visita / ecografia',
+    medicine: 'Farmaco / integratore',
+    reading: 'Peso / pressione',
+    note: 'Nota / disturbo',
+    movement: 'Movimento / disturbo',
+    reminder: 'Promemoria / visita',
+    feed: 'Registra poppata',
+    diaper: 'Registra pannolino',
+  },
   home: {
     notPregnant: 'Non ancora iniziato',
     daysLeft: 'Ancora {n} giorni alla data',
@@ -1460,6 +1514,7 @@ const itFill: MessageTree = {
     worriesLog: 'Annota',
   },
   baby: {
+    subtitle: 'Pappe, pannolini, sonno e crescita.',
     justNow: 'proprio ora',
     minutesAgo: '{n} min fa',
     hoursAgo: '{n} h fa',
@@ -1506,6 +1561,7 @@ const itFill: MessageTree = {
       'Aiuto da diario, non una diagnosi. Primo parto o rischio: contatta prima.',
   },
   calendar: {
+    subtitle: 'Gravidanza e bimbo in un solo diario.',
     types: {
       feed: 'Poppata',
       diaper: 'Pannolino',
@@ -1623,6 +1679,18 @@ const itFill: MessageTree = {
 };
 
 const ptFill: MessageTree = {
+  fab: {
+    add: 'Adicionar',
+    close: 'Fechar',
+    appointment: 'Consulta / ecografia',
+    medicine: 'Medicamento / suplemento',
+    reading: 'Peso / tensão',
+    note: 'Nota / incómodo',
+    movement: 'Movimento / incómodo',
+    reminder: 'Lembrete / consulta',
+    feed: 'Registar mamada',
+    diaper: 'Registar fralda',
+  },
   home: {
     notPregnant: 'Ainda não começou',
     daysLeft: 'Faltam {n} dias para a data',
@@ -1646,6 +1714,7 @@ const ptFill: MessageTree = {
     worriesLog: 'Registar',
   },
   baby: {
+    subtitle: 'Mamadas, fraldas, sono e crescimento.',
     justNow: 'agora mesmo',
     minutesAgo: 'há {n} min',
     hoursAgo: 'há {n} h',
@@ -1692,6 +1761,7 @@ const ptFill: MessageTree = {
       'Ajuda de diário, não um diagnóstico. Primeiro parto ou risco: contacta mais cedo.',
   },
   calendar: {
+    subtitle: 'Gravidez e bebé num só diário.',
     types: {
       feed: 'Mamada',
       diaper: 'Fralda',
@@ -1809,6 +1879,18 @@ const ptFill: MessageTree = {
 };
 
 const nlFill: MessageTree = {
+  fab: {
+    add: 'Toevoegen',
+    close: 'Sluiten',
+    appointment: 'Afspraak / echo',
+    medicine: 'Medicijn / supplement',
+    reading: 'Gewicht / bloeddruk',
+    note: 'Notitie / klacht',
+    movement: 'Beweging / klacht',
+    reminder: 'Herinnering / afspraak',
+    feed: 'Voeding loggen',
+    diaper: 'Luier loggen',
+  },
   home: {
     notPregnant: 'Nog niet begonnen',
     daysLeft: 'Nog {n} dagen tot de uitgerekende datum',
@@ -1832,6 +1914,7 @@ const nlFill: MessageTree = {
     worriesLog: 'Noteren',
   },
   baby: {
+    subtitle: 'Voedingen, luiers, slaap en groei.',
     justNow: 'zojuist',
     minutesAgo: '{n} min geleden',
     hoursAgo: '{n} uur geleden',
@@ -1878,6 +1961,7 @@ const nlFill: MessageTree = {
       'Dagboekhulp, geen diagnose. Eerste bevalling of risico: eerder contact.',
   },
   calendar: {
+    subtitle: 'Zwangerschap en baby in één dagboek.',
     types: {
       feed: 'Voeding',
       diaper: 'Luier',
@@ -1995,6 +2079,18 @@ const nlFill: MessageTree = {
 };
 
 const plFill: MessageTree = {
+  fab: {
+    add: 'Dodaj',
+    close: 'Zamknij',
+    appointment: 'Wizyta / USG',
+    medicine: 'Lek / suplement',
+    reading: 'Waga / ciśnienie',
+    note: 'Notatka / dolegliwość',
+    movement: 'Ruch / dolegliwość',
+    reminder: 'Przypomnienie / wizyta',
+    feed: 'Zapisz karmienie',
+    diaper: 'Zapisz pieluszkę',
+  },
   home: {
     notPregnant: 'Jeszcze nie rozpoczęto',
     daysLeft: 'Jeszcze {n} dni do terminu',
@@ -2018,6 +2114,7 @@ const plFill: MessageTree = {
     worriesLog: 'Zapisz',
   },
   baby: {
+    subtitle: 'Karmienia, pieluchy, sen i wzrost.',
     justNow: 'przed chwilą',
     minutesAgo: '{n} min temu',
     hoursAgo: '{n} godz. temu',
@@ -2064,6 +2161,7 @@ const plFill: MessageTree = {
       'Pomoc dziennika, nie diagnoza. Pierwszy poród lub ryzyko: skontaktuj się wcześniej.',
   },
   calendar: {
+    subtitle: 'Ciąża i dziecko w jednym dzienniku.',
     types: {
       feed: 'Karmienie',
       diaper: 'Pieluszka',
@@ -2181,6 +2279,18 @@ const plFill: MessageTree = {
 };
 
 const svFill: MessageTree = {
+  fab: {
+    add: 'Lägg till',
+    close: 'Stäng',
+    appointment: 'Besök / ultraljud',
+    medicine: 'Läkemedel / tillskott',
+    reading: 'Vikt / blodtryck',
+    note: 'Anteckning / besvär',
+    movement: 'Rörelse / besvär',
+    reminder: 'Påminnelse / besök',
+    feed: 'Logga amning',
+    diaper: 'Logga blöja',
+  },
   home: {
     notPregnant: 'Har inte börjat än',
     daysLeft: '{n} dagar till beräknat datum',
@@ -2204,6 +2314,7 @@ const svFill: MessageTree = {
     worriesLog: 'Logga',
   },
   baby: {
+    subtitle: 'Matning, blöjor, sömn och tillväxt.',
     justNow: 'nyss',
     minutesAgo: '{n} min sedan',
     hoursAgo: '{n} tim sedan',
@@ -2250,6 +2361,7 @@ const svFill: MessageTree = {
       'Dagbokshjälp, inte en diagnos. Första förlossning eller risk: kontakta tidigare.',
   },
   calendar: {
+    subtitle: 'Graviditet och bebis i en dagbok.',
     types: {
       feed: 'Amning',
       diaper: 'Blöja',
@@ -2367,7 +2479,7 @@ const svFill: MessageTree = {
 };
 
 export const europe: Record<
-  Exclude<Locale, 'en' | 'zh-Hant'>,
+  Exclude<Locale, 'en' | 'zh-HK' | 'zh-Hant'>,
   MessageTree
 > = {
   de: deepMerge(de, deFill),

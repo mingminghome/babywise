@@ -39,7 +39,7 @@ function formatAskWhen(iso: string, locale: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
   try {
-    return d.toLocaleString(locale === 'zh-Hant' ? 'zh-Hant' : 'en', {
+    return d.toLocaleString(locale.startsWith('zh') ? 'zh-Hant' : 'en', {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',

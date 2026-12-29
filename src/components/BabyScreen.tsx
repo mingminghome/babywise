@@ -42,6 +42,7 @@ import { BabyProfileSheet } from './BabyProfileSheet';
 import { BornBabyMascot } from './BornBabyMascot';
 import { ReadingChart } from './ReadingChart';
 import { BabySummaryCards } from './BabySummaryCards';
+import { FloatingAddMenu } from './ui/FloatingAddMenu';
 import { FoldCard } from './FoldCard';
 import type { AppState } from '../hooks/useAppState';
 import type { CalendarEvent, DiaperKind, SpitupAmount } from '../core/types';
@@ -72,6 +73,16 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
   const [editEvent, setEditEvent] = useState<CalendarEvent | null>(null);
   const [, setSleepTick] = useState(0);
   const [checkupMsg, setCheckupMsg] = useState<string | null>(null);
+  const [quickUndoToast, setQuickUndoToast] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!quickUndoToast) return;
+    const timer = window.setTimeout(() => setQuickUndoToast(null), 5500);
+    return () => window.clearTimeout(timer);
+  }, [quickUndoToast]);
 
   const today = todayIso();
   const sleeping = baby ? ongoingSleep(events, baby.id) : null;
@@ -102,7 +113,9 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
   const logNow = (
     input: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>
   ) => {
-    saveEvent(input);
+    const id = crypto.randomUUID();
+    saveEvent({ ...input, id });
+    setQuickUndoToast({ id, title: input.title });
   };
 
   const quickDiaper = (kind: DiaperKind) => {
@@ -265,18 +278,11 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
     setTab('ask');
   };
 
-  const undoLast = () => {
-    if (!baby) return;
-    const newest = sortLogsNewestFirst(
-      events.filter((e) => e.babyId === baby.id)
-    )[0];
-    if (newest) removeEvent(newest.id);
-  };
-
   return (
     <>
       <header className="page-heading">
         <h1>{t('baby.title')}</h1>
+        <p className="subtitle">{t('baby.subtitle')}</p>
       </header>
 
       <div className="baby-switcher">
@@ -448,7 +454,7 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
                 }}
               >
                 <span className="quick-log-icon is-feed" aria-hidden>
-                  <Milk size={16} />
+                  <Milk size={20} />
                 </span>
                 <span className="quick-log-label">{t('baby.logFeed')}</span>
               </button>
@@ -461,7 +467,7 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
                 }}
               >
                 <span className="quick-log-icon is-pump" aria-hidden>
-                  <Droplet size={16} />
+                  <Droplet size={20} />
                 </span>
                 <span className="quick-log-label">{t('baby.logPump')}</span>
               </button>
@@ -471,7 +477,7 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
                 onClick={toggleSleep}
               >
                 <span className="quick-log-icon is-sleep" aria-hidden>
-                  <Moon size={16} />
+                  <Moon size={20} />
                 </span>
                 <span className="quick-log-label">
                   {sleeping ? t('baby.logSleepStop') : t('baby.logSleepStart')}
@@ -483,7 +489,7 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
                 onClick={toggleTummy}
               >
                 <span className="quick-log-icon is-tummy" aria-hidden>
-                  <PersonStanding size={16} />
+                  <PersonStanding size={20} />
                 </span>
                 <span className="quick-log-label">
                   {tummying ? t('baby.logTummyStop') : t('baby.logTummyStart')}
@@ -498,7 +504,7 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
                 }}
               >
                 <span className="quick-log-icon is-indicator" aria-hidden>
-                  <Ruler size={16} />
+                  <Ruler size={20} />
                 </span>
                 <span className="quick-log-label">{t('baby.logReading')}</span>
               </button>
@@ -546,16 +552,31 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
                 </div>
               </div>
             </div>
-
-            <button
-              type="button"
-              className="btn btn-ghost btn-block baby-undo-btn"
-              onClick={undoLast}
-            >
-              <Undo2 size={16} />
-              {t('baby.undo')}
-            </button>
           </FoldCard>
+
+          {quickUndoToast && (
+            <div
+              className="checklist-undo-snackbar"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <span>{quickUndoToast.title}</span>
+              <div className="checklist-undo-actions">
+                <button
+                  type="button"
+                  className="checklist-undo-btn"
+                  onClick={() => {
+                    removeEvent(quickUndoToast.id);
+                    setQuickUndoToast(null);
+                  }}
+                >
+                  <Undo2 size={14} aria-hidden />
+                  {t('checklist.bulk.undo')}
+                </button>
+              </div>
+            </div>
+          )}
 
           <BabySummaryCards
             baby={baby}
@@ -649,6 +670,67 @@ export function BabyScreen({ state, isHome: _isHome = false }: Props) {
           </FoldCard>
         </div>
       )}
+
+      <FloatingAddMenu
+        ariaLabel={t('fab.add')}
+        closeLabel={t('fab.close')}
+        hidden={Boolean(profileOpen || logMode || editEvent)}
+        hasBottomOffset={Boolean(quickUndoToast)}
+        actions={
+          baby
+            ? [
+                {
+                  id: 'feed',
+                  label: t('fab.feed'),
+                  icon: <Milk size={18} />,
+                  onSelect: () => {
+                    setEditEvent(null);
+                    setLogMode('feed');
+                  },
+                  primary: true,
+                },
+                {
+                  id: 'diaper',
+                  label: t('fab.diaper'),
+                  icon: <Droplets size={17} />,
+                  onSelect: () => {
+                    setEditEvent(null);
+                    setLogMode('diaper');
+                  },
+                },
+                {
+                  id: 'reading',
+                  label: t('baby.logReading'),
+                  icon: <Ruler size={17} />,
+                  onSelect: () => {
+                    setEditEvent(null);
+                    setLogMode('indicator');
+                  },
+                },
+                {
+                  id: 'add-baby',
+                  label: t('baby.add'),
+                  icon: <Plus size={18} />,
+                  onSelect: () => {
+                    setEditingBaby(false);
+                    setProfileOpen(true);
+                  },
+                },
+              ]
+            : [
+                {
+                  id: 'add-baby',
+                  label: t('baby.add'),
+                  icon: <Plus size={18} />,
+                  primary: true,
+                  onSelect: () => {
+                    setEditingBaby(false);
+                    setProfileOpen(true);
+                  },
+                },
+              ]
+        }
+      />
 
       {profileOpen && (
         <BabyProfileSheet

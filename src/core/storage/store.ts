@@ -1,4 +1,5 @@
 import { DEFAULT_ASK_CONTEXT, mergeContextFlags } from '../ai/askContext';
+import { getChecklistItems } from '../checklist/store';
 import { clampLaborHomeWeek, DEFAULT_LABOR_RULE, resolveLaborHomeMode } from '../labor/engine';
 import type {
   AiProviderId,
@@ -26,6 +27,7 @@ const LABOR_PRESETS: readonly LaborRulePreset[] = ['511', '411', 'custom'];
 const DEFAULT_SETTINGS: AppSettings = {
   locale: 'en',
   theme: 'warm-light',
+  checklistViewMode: 'detailed',
   gestationalDisplay: 'weeks_days',
   showMascot: true,
   showBabyMascot: true,
@@ -116,6 +118,8 @@ export function getSettings(): AppSettings {
     ...base,
     ...stored,
     gestationalDisplay: normalizeGestationalDisplay(stored.gestationalDisplay),
+    checklistViewMode:
+      stored.checklistViewMode === 'compact' ? 'compact' : 'detailed',
     showMascot: stored.showMascot !== false,
     showBabyMascot: stored.showBabyMascot !== false,
     homeMode: stored.homeMode === 'baby' || stored.hidePregnancy === true ? 'baby' : 'pregnancy',
@@ -218,6 +222,11 @@ export function clearLocalData(category: DataCategory = 'all'): string[] {
     case 'labor':
       removeKey(STORAGE_KEYS.laborSessions);
       break;
+    case 'checklist':
+      removeKey(STORAGE_KEYS.checklist);
+      removeKey(STORAGE_KEYS.checklistCategories);
+      removeKey(STORAGE_KEYS.checklistLists);
+      break;
     case 'all':
     default: {
       // Full clean: known keys + any stray babywise_v1_* keys
@@ -255,6 +264,7 @@ export function summarizeLocalData(): {
   askCount: number;
   babyCount: number;
   laborCount: number;
+  checklistCount: number;
   hasCustomSettings: boolean;
   keyCount: number;
 } {
@@ -264,6 +274,7 @@ export function summarizeLocalData(): {
     askCount: getAskHistory().length,
     babyCount: getBabies().length,
     laborCount: getLaborSessions().length,
+    checklistCount: getChecklistItems().length,
     hasCustomSettings: localStorage.getItem(STORAGE_KEYS.settings) !== null,
     keyCount: listBabywiseKeys().length,
   };

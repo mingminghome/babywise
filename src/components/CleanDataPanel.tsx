@@ -10,6 +10,7 @@ type Summary = {
   askCount: number;
   babyCount: number;
   laborCount: number;
+  checklistCount: number;
   hasCustomSettings: boolean;
   keyCount: number;
 };
@@ -29,6 +30,7 @@ const OPTIONS: Array<{ id: DataCategory; labelKey: string }> = [
   { id: 'askHistory', labelKey: 'settings.cleanAsk' },
   { id: 'babies', labelKey: 'settings.cleanBabies' },
   { id: 'labor', labelKey: 'settings.cleanLabor' },
+  { id: 'checklist', labelKey: 'settings.cleanChecklist' },
   { id: 'settings', labelKey: 'settings.cleanSettings' },
 ];
 
@@ -54,7 +56,9 @@ export function CleanDataPanel({ t, summary, onClean, onCleaned }: Props) {
                 ? t('settings.cleanDoneBabies')
                 : category === 'labor'
                   ? t('settings.cleanDoneLabor')
-                  : t('settings.cleanDoneSettings');
+                  : category === 'checklist'
+                    ? t('settings.cleanDoneChecklist')
+                    : t('settings.cleanDoneSettings');
 
     setResult(msg);
     onCleaned?.(category);
@@ -86,6 +90,7 @@ export function CleanDataPanel({ t, summary, onClean, onCleaned }: Props) {
             <li>{t('settings.dataAsk', { n: summary.askCount })}</li>
             <li>{t('settings.dataBabies', { n: summary.babyCount })}</li>
             <li>{t('settings.dataLabor', { n: summary.laborCount })}</li>
+            <li>{t('settings.dataChecklist', { n: summary.checklistCount })}</li>
             <li>
               {t('settings.dataSettings')}:{' '}
               {summary.hasCustomSettings ? t('common.present') : t('common.missing')}

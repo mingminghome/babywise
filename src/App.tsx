@@ -5,6 +5,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { CalendarScreen } from './components/CalendarScreen';
 import { BabyScreen } from './components/BabyScreen';
+import { ChecklistScreen } from './components/checklist/ChecklistScreen';
 import { LaborScreen } from './components/LaborScreen';
 import { AskScreen } from './components/AskScreen';
 import { SettingsScreen } from './components/SettingsScreen';
@@ -140,6 +141,7 @@ export default function App() {
           {tab === 'home' && <HomeScreen state={state} />}
           {tab === 'calendar' && <CalendarScreen state={state} />}
           {tab === 'baby' && showBabyTab && <BabyScreen state={state} />}
+          {tab === 'checklist' && <ChecklistScreen state={state} />}
           {tab === 'tools' && <LaborScreen state={state} />}
           {tab === 'ask' && <AskScreen state={state} />}
           {tab === 'settings' && <SettingsScreen state={state} />}

@@ -17,6 +17,15 @@ import {
 } from '../core/storage/backup';
 import { loadDemoData } from '../core/storage/demoData';
 import { isBabyTabVisible } from '../core/baby/logs';
+import {
+  getChecklistCustomCategories,
+  getChecklistCustomLists,
+  getChecklistItems,
+  saveChecklistCustomCategories,
+  saveChecklistCustomLists,
+  saveChecklistItems,
+} from '../core/checklist/store';
+import type { ChecklistDefinition, ChecklistItem } from '../core/checklist/types';
 import { resolveLaborRule } from '../core/labor/engine';
 import {
   clearLocalData,
@@ -41,6 +50,7 @@ import type {
   CalendarEvent,
   CompletionKind,
   DataCategory,
+  EventType,
   LaborSession,
   PregnancyProfile,
   HomeMode,
@@ -50,6 +60,7 @@ export type TabId =
   | 'home'
   | 'calendar'
   | 'baby'
+  | 'checklist'
   | 'ask'
   | 'settings'
   | 'about'
@@ -70,7 +81,19 @@ export function useAppState() {
   const [laborSessions, setLaborSessions] = useState<LaborSession[]>(() =>
     getLaborSessions()
   );
+  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>(() =>
+    getChecklistItems()
+  );
+  const [checklistCategories, setChecklistCategories] = useState<string[]>(() =>
+    getChecklistCustomCategories()
+  );
+  const [checklistCustomLists, setChecklistCustomLists] = useState<
+    ChecklistDefinition[]
+  >(() => getChecklistCustomLists());
   const [pendingAsk, setPendingAsk] = useState<PendingAsk | null>(null);
+  const [pendingCalendarAdd, setPendingCalendarAdd] = useState<EventType | null>(
+    null
+  );
   const [tick, setTick] = useState(0);
 
   const t = useMemo(() => createT(settings.locale), [settings.locale]);
@@ -263,7 +286,41 @@ export function useAppState() {
     setLaborSessions(next);
   }, []);
 
+  const replaceChecklistItems = useCallback((next: ChecklistItem[]) => {
+    saveChecklistItems(next);
+    setChecklistItems(next);
+  }, []);
+
+  const addChecklistCategory = useCallback((category: string) => {
+    const trimmed = category.trim();
+    if (!trimmed) return;
+    setChecklistCategories((prev) => {
+      const next = Array.from(new Set([...prev, trimmed]));
+      saveChecklistCustomCategories(next);
+      return next;
+    });
+  }, []);
+
+  const replaceChecklistCategories = useCallback((categories: string[]) => {
+    const unique = Array.from(new Set(categories.map((c) => c.trim()).filter(Boolean)));
+    saveChecklistCustomCategories(unique);
+    setChecklistCategories(unique);
+  }, []);
+
+  const replaceChecklistCustomLists = useCallback((lists: ChecklistDefinition[]) => {
+    saveChecklistCustomLists(lists);
+    setChecklistCustomLists(lists);
+  }, []);
+
   const clearPendingAsk = useCallback(() => setPendingAsk(null), []);
+  const openCalendarAdd = useCallback((type: EventType) => {
+    setPendingCalendarAdd(type);
+    setTab('calendar');
+  }, []);
+  const clearPendingCalendarAdd = useCallback(
+    () => setPendingCalendarAdd(null),
+    []
+  );
 
   const cleanData = useCallback((category: DataCategory = 'all') => {
     clearLocalData(category);
@@ -284,6 +341,11 @@ export function useAppState() {
     }
     if (category === 'all' || category === 'labor') {
       setLaborSessions(getLaborSessions());
+    }
+    if (category === 'all' || category === 'checklist') {
+      setChecklistItems(getChecklistItems());
+      setChecklistCategories(getChecklistCustomCategories());
+      setChecklistCustomLists(getChecklistCustomLists());
     }
   }, []);
 
@@ -306,6 +368,9 @@ export function useAppState() {
     setAskHistory(getAskHistory());
     setBabies(getBabies());
     setLaborSessions(getLaborSessions());
+    setChecklistItems(getChecklistItems());
+    setChecklistCategories(getChecklistCustomCategories());
+    setChecklistCustomLists(getChecklistCustomLists());
     setTick((n) => n + 1);
   }, []);
 
@@ -327,7 +392,16 @@ export function useAppState() {
 
   const dataSummary = useMemo(
     () => summarizeLocalData(),
-    [profile, events, askHistory, settings, babies, laborSessions, tick]
+    [
+      profile,
+      events,
+      askHistory,
+      settings,
+      babies,
+      laborSessions,
+      checklistItems,
+      tick,
+    ]
   );
 
   return {
@@ -354,9 +428,19 @@ export function useAppState() {
     saveLaborSession,
     removeLaborSession,
     laborRule,
+    checklistItems,
+    replaceChecklistItems,
+    checklistCategories,
+    addChecklistCategory,
+    replaceChecklistCategories,
+    checklistCustomLists,
+    replaceChecklistCustomLists,
     pendingAsk,
     setPendingAsk,
     clearPendingAsk,
+    pendingCalendarAdd,
+    openCalendarAdd,
+    clearPendingCalendarAdd,
     cleanData,
     loadSampleData,
     exportBackup,

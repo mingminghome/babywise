@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Activity,
   Baby,
+  Backpack,
   CalendarDays,
   CalendarHeart,
-  CalendarPlus,
+  HeartPulse,
   MessageCircleQuestion,
   Pencil,
   Timer,
 } from 'lucide-react';
 import { eventsForMother } from '../core/baby/logs';
+import { computeScorecards } from '../core/checklist/logic';
 import {
   laborToAttach,
   openLaborSession,
@@ -37,6 +40,7 @@ import { DayAgenda } from './DayAgenda';
 import { FoldCard } from './FoldCard';
 import { ReadingChart } from './ReadingChart';
 import { StyledDateField } from './ui/StyledDateField';
+import { FloatingAddMenu } from './ui/FloatingAddMenu';
 import { WorryLogSheet } from './WorryLogSheet';
 import { LoggedToast, WorrySummaryCard } from './WorrySummaryCard';
 import type { AppState } from '../hooks/useAppState';
@@ -65,7 +69,14 @@ export function PregnancyView({ state }: { state: AppState }) {
     saveBaby,
     saveLaborSession,
     updateSettings,
+    checklistItems,
+    openCalendarAdd,
   } = state;
+
+  const bagStats = useMemo(
+    () => computeScorecards(checklistItems).hospitalBag,
+    [checklistItems]
+  );
 
   const motherEvents = useMemo(() => eventsForMother(events), [events]);
   const seriesList = useMemo(
@@ -345,6 +356,20 @@ export function PregnancyView({ state }: { state: AppState }) {
                     />
                   </div>
                 )}
+                {ga.weeks >= 32 && (
+                  <button
+                    type="button"
+                    className="checklist-mini-btn"
+                    style={{ marginTop: 10 }}
+                    onClick={() => setTab('checklist')}
+                  >
+                    <Backpack size={13} aria-hidden />
+                    {t('home.hospitalBagChip', {
+                      packed: bagStats.packed,
+                      total: bagStats.total,
+                    })}
+                  </button>
+                )}
               </div>
             </section>
           ) : (
@@ -364,10 +389,6 @@ export function PregnancyView({ state }: { state: AppState }) {
           )}
 
           <div className="row-actions home-quick-actions span-2">
-            <button type="button" className="btn btn-primary" onClick={() => setTab('calendar')}>
-              <CalendarPlus size={16} />
-              {t('home.addItem')}
-            </button>
             <button type="button" className="btn btn-ghost" onClick={() => setTab('ask')}>
               <MessageCircleQuestion size={16} />
               {t('home.askQuick')}
@@ -390,6 +411,23 @@ export function PregnancyView({ state }: { state: AppState }) {
             </FoldCard>
           )}
 
+          {todayItems.length > 0 && (
+            <FoldCard foldId="home-today" title={t('home.todayReminders')} t={t}>
+              <DayAgenda
+                items={todayItems}
+                allEvents={motherEvents}
+                dayIso={todayIso()}
+                locale={settings.locale}
+                t={t}
+                onEdit={() => setTab('calendar')}
+                onComplete={markComplete}
+                emptyLabel={t('home.noReminders')}
+                hideCharts
+                enableShare
+              />
+            </FoldCard>
+          )}
+
           <WorrySummaryCard
             events={motherEvents}
             t={t}
@@ -397,6 +435,9 @@ export function PregnancyView({ state }: { state: AppState }) {
             onEdit={(e) => setWorryEvent(e)}
             onLog={() => setWorryNew('more')}
             onInstantLog={logMovementNow}
+            maxItems={4}
+            onViewAll={() => setTab('calendar')}
+            foldId="home-preg-worries"
           />
 
           {seriesList.length > 0 && (
@@ -416,20 +457,22 @@ export function PregnancyView({ state }: { state: AppState }) {
             </FoldCard>
           )}
 
-          <FoldCard foldId="home-today" title={t('home.todayReminders')} t={t}>
-            <DayAgenda
-              items={todayItems}
-              allEvents={motherEvents}
-              dayIso={todayIso()}
-              locale={settings.locale}
-              t={t}
-              onEdit={() => setTab('calendar')}
-              onComplete={markComplete}
-              emptyLabel={t('home.noReminders')}
-              hideCharts
-              enableShare
-            />
-          </FoldCard>
+          {todayItems.length === 0 && (
+            <FoldCard foldId="home-today" title={t('home.todayReminders')} t={t}>
+              <DayAgenda
+                items={todayItems}
+                allEvents={motherEvents}
+                dayIso={todayIso()}
+                locale={settings.locale}
+                t={t}
+                onEdit={() => setTab('calendar')}
+                onComplete={markComplete}
+                emptyLabel={t('home.noReminders')}
+                hideCharts
+                enableShare
+              />
+            </FoldCard>
+          )}
         </div>
       )}
 
@@ -480,6 +523,34 @@ export function PregnancyView({ state }: { state: AppState }) {
           </div>,
           document.body
         )}
+
+      <FloatingAddMenu
+        ariaLabel={t('fab.add')}
+        closeLabel={t('fab.close')}
+        hasBottomOffset={Boolean(worryToast)}
+        hidden={Boolean(worryEvent || worryNew || babySheet || babyConfirm || editing)}
+        actions={[
+          {
+            id: 'movement',
+            label: t('fab.movement'),
+            icon: <HeartPulse size={18} />,
+            primary: true,
+            onSelect: () => setWorryNew('more'),
+          },
+          {
+            id: 'reading',
+            label: t('fab.reading'),
+            icon: <Activity size={17} />,
+            onSelect: () => openCalendarAdd('indicator'),
+          },
+          {
+            id: 'reminder',
+            label: t('fab.reminder'),
+            icon: <CalendarHeart size={17} />,
+            onSelect: () => openCalendarAdd('appointment'),
+          },
+        ]}
+      />
 
       {worryToast && (
         <LoggedToast

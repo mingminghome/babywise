@@ -1,7 +1,7 @@
 {
   "name": "babywise",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Local-first pregnancy and baby companion: week tracker, shared calendar, baby diary, labor timer, and safety Ask",
   "license": "MIT",
   "type": "module",
@@ -17,6 +17,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node --experimental-strip-types --test tests/checklist.test.ts",
     "preview": "vite preview",
     "pages:dev": "npm run build && npx --yes wrangler pages dev dist --compatibility-date=2024-09-23",
     "deploy": "npm run build && npx --yes wrangler pages deploy dist --project-name=babywise",

@@ -10,6 +10,7 @@ export const en: MessageTree = {
     home: 'Home',
     calendar: 'Calendar',
     baby: 'Baby',
+    checklist: 'Checklist',
     tools: 'Tools',
     ask: 'Ask',
     about: 'About',
@@ -20,6 +21,18 @@ export const en: MessageTree = {
     buyMeAPint: 'Buy me a pint',
     pintShort: 'Pint',
     thanks: 'If BabyWise helps you, you can buy me a pint:',
+  },
+  fab: {
+    add: 'Add',
+    close: 'Close',
+    appointment: 'Appointment / scan',
+    medicine: 'Medicine / supplement',
+    reading: 'Weight / BP',
+    note: 'Note / symptom',
+    movement: 'Movement / symptom',
+    reminder: 'Reminder / appointment',
+    feed: 'Log feed',
+    diaper: 'Log diaper',
   },
   home: {
     title: 'Your pregnancy',
@@ -75,7 +88,10 @@ export const en: MessageTree = {
       'We’ll add a baby profile (or reopen Baby care) and open the Baby tab. You can change the birth date next.',
     babyArrivedConfirm: 'Continue',
     chartsTitle: 'Your trends',
-    worriesTitle: 'Worry log',
+    worriesTitle: 'Movement & symptoms',
+    worriesViewAll: 'View all ({n}) in Calendar →',
+    hospitalBagChip: 'Hospital Bag · {packed}/{total} packed →',
+    contractionTimerShortcut: 'Contraction timer',
     worriesEmpty: 'Nothing in this window yet. Log spotting, pain, or baby movement from Calendar.',
     worriesHint:
       'A private diary of what you noticed — not a diagnosis. If bleeding, strong pain, leaking fluid, or the baby is much less active, contact a clinician.',
@@ -153,6 +169,7 @@ export const en: MessageTree = {
   },
   calendar: {
     title: 'Calendar',
+    subtitle: 'Pregnancy and baby logs in one diary.',
     today: 'Today',
     week: 'Week',
     month: 'Month',
@@ -627,6 +644,7 @@ export const en: MessageTree = {
     backupImportInvalid: 'That file is not a valid BabyWise backup.',
     backupImportEmpty: 'Backup file has no data to import.',
     askContextTitle: 'Include in Ask questions',
+    askContextToggle: 'Customize shared items ({n} active)',
     askContextHint:
       'Optional. Only checked items are added to the Ask prompt. Manage this here so Ask stays simple.',
     askContextEmpty:
@@ -656,6 +674,7 @@ export const en: MessageTree = {
     dataAsk: '{n} Ask results',
     dataBabies: '{n} babies',
     dataLabor: '{n} labor sessions',
+    dataChecklist: '{n} checklist items',
     dataSettings: 'Custom settings',
     dataNone: 'No local data yet',
     cleanData: 'Clean local data',
@@ -666,6 +685,7 @@ export const en: MessageTree = {
     cleanAsk: 'Clear Ask history',
     cleanBabies: 'Clear baby profiles',
     cleanLabor: 'Clear labor sessions',
+    cleanChecklist: 'Clear checklist & inventory',
     cleanSettings: 'Reset settings (incl. API key)',
     cleanConfirmTitle: 'Clean local data?',
     cleanConfirmBody: 'This will permanently remove the selected data from this device.',
@@ -677,6 +697,7 @@ export const en: MessageTree = {
     cleanDoneAsk: 'Ask history cleared.',
     cleanDoneBabies: 'Baby profiles cleared.',
     cleanDoneLabor: 'Labor sessions cleared.',
+    cleanDoneChecklist: 'Checklist & inventory cleared.',
     cleanDoneSettings: 'Settings reset to defaults.',
     cleanCancel: 'Keep data',
     cleanConfirm: 'Clean',
@@ -695,12 +716,12 @@ export const en: MessageTree = {
     title: 'About',
     tagline: 'A simple pregnancy and baby helper for your phone',
     intro:
-      'BabyWise helps you track pregnancy weeks, time contractions, log a born baby (feeds, diapers, sleep, growth), keep one calendar for both, photograph labels, and ask about food, medicine, or symptoms — with your personal diary staying on this device.',
+      'BabyWise helps you track pregnancy weeks, time contractions, log a born baby (feeds, diapers, sleep, growth), manage baby checklists, inventory & hospital bags (including custom lists), keep one calendar for both, photograph labels, and ask about food, medicine, or symptoms — with all personal data staying on this device.',
     privacyTitle: 'Your privacy',
     privacyLead:
       'We keep things simple: no account, and your personal notes stay on your phone or computer.',
     privacyBullet1:
-      'Your dates, babies, calendar, labor sessions, medicine logs, Ask history, and settings are saved only in this browser on your device.',
+      'Your dates, babies, calendar, labor sessions, checklists & inventory, medicine logs, Ask history, and settings are saved only in this browser on your device.',
     privacyBullet2:
       'There is no login and no cloud copy of your pregnancy or baby diary.',
     privacyBullet3:
@@ -708,7 +729,7 @@ export const en: MessageTree = {
     privacyBullet4:
       'When you use Ask, your question (and optional photo) is sent only for that answer. We do not keep chats or photos as a health record.',
     privacyBullet5:
-      'Calendar Share / Copy stays on your device until you pick an app (e.g. Messages or WhatsApp).',
+      'Calendar Share / Copy and Checklist Copy / Export (JSON & CSV) stay on your device until you choose where to send or save them.',
     privacyPolicyLink: 'Privacy policy',
     termsLink: 'Terms of use',
     designTitle: 'How it works',
@@ -716,7 +737,7 @@ export const en: MessageTree = {
       'If we never get your diary, we can’t lose it or share it. That’s the idea.',
     designLocalTitle: 'What stays on your device',
     designLocalBody:
-      'After the app loads, your dates, baby profiles, calendar items, labor sessions, language, and theme are saved only in this browser. Closing the tab does not send that info to us. Clear site data or use Clean local data to remove it.',
+      'After the app loads, your dates, baby profiles, calendar items, labor sessions, checklists & custom lists, language, and theme are saved only in this browser. Closing the tab does not send that info to us. Clear site data or use Clean local data to remove it.',
     designWhyTitle: 'Why we built it this way',
     designWhy1: 'Pregnancy, labor, and baby notes are private — so they stay with you.',
     designWhy2: 'No account means no password to worry about.',
@@ -750,6 +771,7 @@ export const en: MessageTree = {
   },
   baby: {
     title: 'Baby',
+    subtitle: 'Feeds, diapers, sleep, and growth.',
     add: 'Add baby',
     edit: 'Edit baby',
     name: 'Name',

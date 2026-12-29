@@ -33,6 +33,10 @@ type Props = {
   onEdit: (e: CalendarEvent) => void;
   onLog?: () => void;
   onInstantLog?: (preset: WorryQuickId) => void;
+  /** Optional cap on displayed history rows (e.g. on Home). */
+  maxItems?: number;
+  onViewAll?: () => void;
+  foldId?: string;
 };
 
 function dayHeading(
@@ -89,15 +93,23 @@ export function WorrySummaryCard({
   onEdit,
   onLog,
   onInstantLog,
+  maxItems,
+  onViewAll,
+  foldId = 'preg-worries',
 }: Props) {
   const [period, setPeriod] = useState<WorryPeriodDays>(7);
   const stats = useMemo(
     () => worryPeriodSummary(events, period),
     [events, period]
   );
+  const displayedItems = useMemo(
+    () => (maxItems ? stats.items.slice(0, maxItems) : stats.items),
+    [stats.items, maxItems]
+  );
+  const hasMore = Boolean(maxItems && stats.items.length > maxItems);
   const groups = useMemo(
-    () => groupWorryItemsByDay(stats.items),
-    [stats.items]
+    () => groupWorryItemsByDay(displayedItems),
+    [displayedItems]
   );
   const last = useMemo(() => lastMovement(events), [events]);
   const today = todayIso();
@@ -107,7 +119,7 @@ export function WorrySummaryCard({
 
   return (
     <FoldCard
-      foldId="preg-worries"
+      foldId={foldId}
       title={t('home.worriesTitle')}
       t={t}
       className="card span-2 baby-summary-card worry-summary-card"
@@ -216,6 +228,17 @@ export function WorrySummaryCard({
           ))}
         </ol>
       )}
+
+      {hasMore && onViewAll ? (
+        <button
+          type="button"
+          className="btn btn-ghost btn-block"
+          style={{ marginTop: 6 }}
+          onClick={onViewAll}
+        >
+          {t('home.worriesViewAll', { n: stats.items.length })}
+        </button>
+      ) : null}
 
       <p className="muted baby-feed-hint">{t('home.worriesHint')}</p>
 

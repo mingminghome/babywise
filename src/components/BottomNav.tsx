@@ -1,4 +1,11 @@
-import { Baby, CalendarDays, Home, MessageCircleQuestion, Wrench } from 'lucide-react';
+import {
+  Baby,
+  CalendarDays,
+  ClipboardCheck,
+  Home,
+  MessageCircleQuestion,
+  Wrench,
+} from 'lucide-react';
 import type { TabId } from '../hooks/useAppState';
 import type { TFunction } from '../core/i18n';
 
@@ -25,6 +32,7 @@ export function BottomNav({
     items = [
       { id: 'home', icon: Home, labelKey: 'tabs.home' },
       { id: 'calendar', icon: CalendarDays, labelKey: 'tabs.calendar' },
+      { id: 'checklist', icon: ClipboardCheck, labelKey: 'tabs.checklist' },
       { id: 'ask', icon: MessageCircleQuestion, labelKey: 'tabs.ask' },
     ];
   } else if (showBaby) {
@@ -33,6 +41,7 @@ export function BottomNav({
       { id: 'home', icon: Home, labelKey: 'tabs.home' },
       { id: 'calendar', icon: CalendarDays, labelKey: 'tabs.calendar' },
       { id: 'baby', icon: Baby, labelKey: 'tabs.baby' },
+      { id: 'checklist', icon: ClipboardCheck, labelKey: 'tabs.checklist' },
       { id: 'ask', icon: MessageCircleQuestion, labelKey: 'tabs.ask' },
     ];
   } else {
@@ -40,6 +49,7 @@ export function BottomNav({
     items = [
       { id: 'home', icon: Home, labelKey: 'tabs.home' },
       { id: 'calendar', icon: CalendarDays, labelKey: 'tabs.calendar' },
+      { id: 'checklist', icon: ClipboardCheck, labelKey: 'tabs.checklist' },
       { id: 'tools', icon: Wrench, labelKey: 'tabs.tools' },
       { id: 'ask', icon: MessageCircleQuestion, labelKey: 'tabs.ask' },
     ];

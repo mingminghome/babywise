@@ -4,6 +4,16 @@
  */
 
 import { APP_VERSION } from '../../version';
+import { mergeChecklistItems } from '../checklist/importExport';
+import {
+  getChecklistCustomCategories,
+  getChecklistCustomLists,
+  getChecklistItems,
+  saveChecklistCustomCategories,
+  saveChecklistCustomLists,
+  saveChecklistItems,
+} from '../checklist/store';
+import type { ChecklistDefinition, ChecklistItem } from '../checklist/types';
 import type {
   AppSettings,
   AskHistoryItem,
@@ -40,6 +50,9 @@ export type BackupData = {
   askHistory: AskHistoryItem[];
   babies: BabyProfile[];
   laborSessions: LaborSession[];
+  checklist?: ChecklistItem[];
+  checklistCategories?: string[];
+  checklistLists?: ChecklistDefinition[];
   /** ISO string if disclaimer was accepted on source device */
   disclaimerAck: string | null;
 };
@@ -98,6 +111,9 @@ export function buildBackup(): BabywiseBackup {
       askHistory: getAskHistory(),
       babies: getBabies(),
       laborSessions: getLaborSessions(),
+      checklist: getChecklistItems(),
+      checklistCategories: getChecklistCustomCategories(),
+      checklistLists: getChecklistCustomLists(),
       disclaimerAck: readDisclaimerAck() ?? (hasDisclaimerAck() ? new Date().toISOString() : null),
     },
   };
@@ -209,6 +225,31 @@ function asLaborSessions(raw: unknown): LaborSession[] {
   ) as LaborSession[];
 }
 
+function asChecklist(raw: unknown): ChecklistItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (item): item is ChecklistItem =>
+      isObject(item) &&
+      typeof item.id === 'string' &&
+      typeof item.name === 'string' &&
+      typeof item.listType === 'string' &&
+      item.listType.trim().length > 0
+  ) as ChecklistItem[];
+}
+
+function asChecklistLists(raw: unknown): ChecklistDefinition[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (l): l is ChecklistDefinition =>
+      isObject(l) && typeof l.id === 'string' && typeof l.name === 'string'
+  ) as ChecklistDefinition[];
+}
+
+function asStringList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((s): s is string => typeof s === 'string' && s.trim().length > 0);
+}
+
 function asProfile(raw: unknown): PregnancyProfile | null {
   if (!isObject(raw)) return null;
   if (raw.method !== 'lmp' && raw.method !== 'due_date') return null;
@@ -265,6 +306,9 @@ export function parseBackup(raw: unknown): BabywiseBackup | null {
       askHistory: asAskHistory(data.askHistory),
       babies: asBabies(data.babies),
       laborSessions: asLaborSessions(data.laborSessions),
+      checklist: asChecklist(data.checklist),
+      checklistCategories: asStringList(data.checklistCategories),
+      checklistLists: asChecklistLists(data.checklistLists),
       disclaimerAck:
         typeof data.disclaimerAck === 'string' ? data.disclaimerAck : null,
     },
@@ -287,7 +331,8 @@ export function applyBackup(
     data.settings ||
     data.askHistory.length > 0 ||
     data.babies.length > 0 ||
-    data.laborSessions.length > 0;
+    data.laborSessions.length > 0 ||
+    (data.checklist?.length ?? 0) > 0;
   if (!hasAnything) {
     return { ok: false, reason: 'empty' };
   }
@@ -299,6 +344,9 @@ export function applyBackup(
     saveAskHistory(data.askHistory);
     saveBabies(data.babies);
     saveLaborSessions(data.laborSessions);
+    if (data.checklist) saveChecklistItems(data.checklist);
+    if (data.checklistCategories) saveChecklistCustomCategories(data.checklistCategories);
+    if (data.checklistLists) saveChecklistCustomLists(data.checklistLists);
     if (data.disclaimerAck) writeDisclaimerAck(data.disclaimerAck);
   } else {
     // mergeEvents: append events / history that don't collide on id
@@ -353,6 +401,27 @@ export function applyBackup(
       }
     }
     saveLaborSessions(mergedLabor);
+
+    if (data.checklist && data.checklist.length > 0) {
+      const mergedChecklist = mergeChecklistItems(
+        getChecklistItems(),
+        data.checklist,
+        'merge'
+      );
+      saveChecklistItems(mergedChecklist.items);
+    }
+    if (data.checklistCategories && data.checklistCategories.length > 0) {
+      saveChecklistCustomCategories([
+        ...getChecklistCustomCategories(),
+        ...data.checklistCategories,
+      ]);
+    }
+    if (data.checklistLists && data.checklistLists.length > 0) {
+      const existingLists = getChecklistCustomLists();
+      const map = new Map(existingLists.map((l) => [l.id, l]));
+      for (const l of data.checklistLists) map.set(l.id, l);
+      saveChecklistCustomLists([...map.values()]);
+    }
 
     // Optionally fill missing profile from backup
     if (data.profile && !getProfile()) {

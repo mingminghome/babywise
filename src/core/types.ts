@@ -1,5 +1,6 @@
 export type Locale =
   | 'en'
+  | 'zh-HK'
   | 'zh-Hant'
   | 'de'
   | 'fr'
@@ -12,6 +13,7 @@ export type Locale =
 
 export const LOCALES: readonly Locale[] = [
   'en',
+  'zh-HK',
   'zh-Hant',
   'de',
   'fr',
@@ -381,9 +383,13 @@ export type AiSettings = {
 
 export type HomeMode = 'pregnancy' | 'baby';
 
+export type ChecklistViewMode = 'detailed' | 'compact';
+
 export type AppSettings = {
   locale: Locale;
   theme: ThemeMode;
+  /** Checklist display density (default: detailed). */
+  checklistViewMode?: ChecklistViewMode;
   /** Preferred pregnancy-week label style (default: weeks_days). */
   gestationalDisplay?: GestationalDisplayStyle;
   /** Home fruit mascot during pregnancy (default on). */
@@ -502,6 +508,7 @@ export type DataCategory =
   | 'askHistory'
   | 'babies'
   | 'labor'
+  | 'checklist'
   | 'all';
 
 

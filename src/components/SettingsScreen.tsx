@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Baby, Bell, CalendarHeart, HeartPulse, Plus, Timer } from 'lucide-react';
+import {
+  Baby,
+  Bell,
+  CalendarHeart,
+  HeartPulse,
+  Plus,
+  Timer,
+} from 'lucide-react';
 import { activeBaby } from '../core/baby/logs';
 import { formatBabyAge } from '../core/baby/age';
 import { BabyProfileSheet } from './BabyProfileSheet';
@@ -23,6 +30,7 @@ import {
 import { CleanDataPanel } from './CleanDataPanel';
 import { DataBackupPanel } from './DataBackupPanel';
 import { StyledCheckbox } from './ui/StyledCheckbox';
+import { StyledSelect } from './ui/StyledSelect';
 import type { AppState } from '../hooks/useAppState';
 import { LOCALE_OPTIONS } from '../core/i18n';
 import {
@@ -30,6 +38,7 @@ import {
   DEFAULT_LABOR_HOME_WEEK,
   type AiProviderId,
   type LaborHomeMode,
+  type Locale,
   type ThemeMode,
 } from '../core/types';
 import { APP_VERSION } from '../version';
@@ -151,18 +160,15 @@ export function SettingsScreen({ state }: { state: AppState }) {
 
       <section className="card">
         <h2 className="section-title">{t('settings.language')}</h2>
-        <div className="chip-row">
-          {LOCALE_OPTIONS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              className={`chip ${settings.locale === id ? 'active' : ''}`}
-              onClick={() => patch({ locale: id })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <StyledSelect
+          id="settings-language-select"
+          value={settings.locale}
+          options={LOCALE_OPTIONS.map(({ id, label }) => ({
+            value: id,
+            label,
+          }))}
+          onChange={(val) => patch({ locale: val as Locale })}
+        />
       </section>
 
       <section className="card">
@@ -492,9 +498,15 @@ export function SettingsScreen({ state }: { state: AppState }) {
         <p className="muted" style={{ fontSize: '0.85rem', marginBottom: 8 }}>
           {t('settings.askContextHint')}
         </p>
-        <p className="muted" style={{ fontSize: '0.8rem', marginBottom: 10 }}>
-          {t('settings.askContextEmpty')}
-        </p>
+        <details className="settings-context-disclosure">
+          <summary className="btn btn-ghost" style={{ display: 'inline-flex', marginBottom: 10 }}>
+            {t('settings.askContextToggle', {
+              n: Object.values(contextFlags).filter(Boolean).length,
+            })}
+          </summary>
+          <p className="muted" style={{ fontSize: '0.8rem', marginBottom: 10 }}>
+            {t('settings.askContextEmpty')}
+          </p>
         <div className="ask-context-groups">
           <div className="ask-context-group">
             <div className="ask-context-group-head">
@@ -574,6 +586,7 @@ export function SettingsScreen({ state }: { state: AppState }) {
             </div>
           </div>
         </div>
+        </details>
       </section>
         </div>
       </details>
@@ -760,6 +773,7 @@ export function SettingsScreen({ state }: { state: AppState }) {
           }}
         />
       )}
+
     </div>
   );
 }
